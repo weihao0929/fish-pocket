@@ -1,0 +1,122 @@
+# 放到 fork 仓库的 .github/workflows/compat-164.yml
+#
+# 用途：计划里的「阶段 0.1」。
+# 把部署目标改成 16.4 编译一次，**只看错误清单，不修**。
+# 它一次性回答三件事：
+#   1. 这个 Xcode 接不接受 iOS 16.4 部署目标
+#   2. 152 个命中 iOS 17+ API 的文件，真实报错是什么（扫描器只是静态估计）
+#   3. `.onGeometryChange`(31处) / `@Entry`(13处) 到底要不要改（扫描器标了"待确认"）
+#
+# 手动触发：Actions → Compat 16.4 probe → Run workflow
+name: Compat 16.4 probe
+
+on:
+  workflow_dispatch:
+    inputs:
+      deployment_target:
+        description: '要试的部署目标'
+        required: false
+        default: '16.4'
+      runner:
+        description: 'runner 标签（先跑 runner-probe 确定用哪个）'
+        required: false
+        default: 'macos-15'
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: engine/package-lock.json
+
+      - name: 选定 Xcode
+        run: |
+          echo "--- 可用的 Xcode ---"
+          ls -d /Applications/Xcode*.app || true
+          # 若镜像默认 Xcode 不是想要的，在这里显式指定。按 runner-probe 的结果改：
+          # sudo xcode-select -s /Applications/Xcode_27.2.app
+          xcodebuild -version
+
+      - name: 把部署目标改成 ${{ inputs.deployment_target }}
+        working-directory: app
+        run: |
+          echo "改之前："
+          grep -A3 'deploymentTarget:' project.yml
+          # 只改 iOS 那一行的值
+          sed -i.bak -E "s/^(    iOS: )\"[0-9.]+\"/\1\"${{ inputs.deployment_target }}\"/" project.yml
+          echo "改之后："
+          grep -A3 'deploymentTarget:' project.yml
+          grep -q "iOS: \"${{ inputs.deployment_target }}\"" project.yml \
+            || { echo "project.yml: deploymentTarget 没改成" >&2; exit 1; }
+
+      # 复用仓库自己的脚本：装工具、下载 nodejs-mobile/Python、编译 libgit2、
+      # 组装引擎、xcodegen generate。和 Xcode Cloud 走的是同一条路。
+      - name: 准备工程（ci_post_clone.sh）
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
+          HOMEBREW_NO_INSTALL_CLEANUP: 1
+        run: app/ci_scripts/ci_post_clone.sh
+
+      - name: 编译并收集错误清单
+        working-directory: app
+        continue-on-error: true
+        run: |
+          set +e
+          # 不用 -quiet：要的就是全部诊断。
+          # 不用 -sdk iphonesimulator：同时验证真机 SDK 这条真实路径。
+          xcodebuild \
+            -project DshIOS.xcodeproj \
+            -scheme DshIOS \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            -skipPackagePluginValidation \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" \
+            build 2>&1 | tee /tmp/build.log
+          echo "xcodebuild 退出码：${PIPESTATUS[0]}"
+
+      - name: 汇总
+        if: always()
+        run: |
+          log=/tmp/build.log
+          echo "=========== 摘要 ==========="
+          if [ -f "$log" ]; then
+            echo -n "总行数: "; wc -l < "$log"
+            echo -n "error: 条数: "; grep -c ' error: ' "$log" || true
+            echo -n "warning: 条数: "; grep -c ' warning: ' "$log" || true
+            echo
+            echo "--- availability 相关（部署目标太低）---"
+            grep -c "is only available in iOS" "$log" || true
+            echo
+            echo "--- 类型检查超时（旧编译器的死结，R5）---"
+            grep -c "reasonable time" "$log" || true
+            echo
+            echo "--- 按文件统计前 30 名 ---"
+            grep ' error: ' "$log" 2>/dev/null \
+              | sed -E 's#^/.*/([^/]+\.swift):[0-9]+:[0-9]+: error:.*#\1#' \
+              | grep '\.swift$' | sort | uniq -c | sort -rn | head -30 || true
+            echo
+            echo "--- 前 80 条 error ---"
+            grep ' error: ' "$log" 2>/dev/null | head -80 || true
+          else
+            echo "没有 build.log"
+          fi
+
+      - name: 上传完整日志
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: compat-${{ inputs.deployment_target }}-log
+          path: /tmp/build.log
+          retention-days: 30
+          if-no-files-found: warn

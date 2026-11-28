@@ -1,0 +1,87 @@
+# 放到 fork 仓库的 .github/workflows/runner-probe.yml
+# 手动触发：Actions → Runner probe → Run workflow
+name: Runner probe
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    name: ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        # xcode-27 是参考项目用的标签（非标准公开标签，需验证）。
+        # macos-26 / macos-15 是标准镜像，用作对照。
+        runner:
+          - xcode-27
+          - macos-26
+          - macos-15
+    steps:
+      - name: 系统与 Xcode
+        run: |
+          echo "=== runner: ${{ matrix.runner }} ==="
+          uname -m || true
+          sw_vers || true
+          echo "--- xcode-select -p ---"
+          xcode-select -p || true
+          echo "--- xcodebuild -version ---"
+          xcodebuild -version || true
+          echo "--- 已安装的 Xcode ---"
+          ls -d /Applications/Xcode*.app 2>/dev/null || true
+          echo "--- SDK ---"
+          xcodebuild -showsdks 2>/dev/null || true
+
+      - name: SDK 自报的最低系统版本
+        run: |
+          for app in /Applications/Xcode*.app; do
+            [ -d "$app" ] || continue
+            echo "=== $app ==="
+            for sdk in "$app"/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS*.sdk; do
+              [ -d "$sdk" ] || continue
+              echo "--- $(basename "$sdk") ---"
+              plist="$sdk/SDKSettings.plist"
+              [ -f "$plist" ] || { echo "无 SDKSettings.plist"; continue; }
+              for key in Version MinimumDeploymentTarget DefaultDeploymentTarget; do
+                printf '%-26s ' "$key:"
+                /usr/libexec/PlistBuddy -c "Print :$key" "$plist" 2>/dev/null \
+                  || plutil -extract "$key" raw -o - "$plist" 2>/dev/null \
+                  || echo "(读不到)"
+              done
+            done
+          done
+
+      - name: 真正试编 16.4 目标（决定性判据）
+        run: |
+          # 用 swiftc 直接以 arm64-apple-ios16.4 为目标编译一个最小 SwiftUI 文件。
+          # 如果 SDK 的下限高于 16.4，这里会直接报错，比读 plist 更可信。
+          set -uo pipefail
+          cat > /tmp/probe.swift <<'EOF'
+          import SwiftUI
+          struct ProbeView: View {
+              var body: some View { Text("probe") }
+          }
+          EOF
+
+          echo "=== swiftc -target arm64-apple-ios16.4 ==="
+          if xcrun -sdk iphoneos swiftc -target arm64-apple-ios16.4 -c /tmp/probe.swift -o /tmp/probe.o; then
+            echo "RESULT: OK — 16.4 部署目标可用"
+          else
+            echo "RESULT: FAILED — 该 Xcode 不接受 16.4"
+          fi
+
+          echo
+          echo "=== 对照：最低到底能到多少 ==="
+          for v in 16.0 16.4 16.6 17.0 18.0 26.0; do
+            if xcrun -sdk iphoneos swiftc -target "arm64-apple-ios$v" -c /tmp/probe.swift -o /tmp/probe.o 2>/dev/null; then
+              echo "  ios$v : OK"
+            else
+              echo "  ios$v : FAILED"
+            fi
+          done
