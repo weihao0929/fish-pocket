@@ -18,9 +18,9 @@ on:
         required: false
         default: '16.4'
       runner:
-        description: 'runner 标签（先跑 runner-probe 确定用哪个）'
+        description: 'runner 标签（runner-probe 已确认 xcode-27 可用且含 Xcode 27.2）'
         required: false
-        default: 'macos-15'
+        default: 'xcode-27'
 
 permissions:
   contents: read
@@ -38,12 +38,12 @@ jobs:
           cache: npm
           cache-dependency-path: engine/package-lock.json
 
-      - name: 选定 Xcode
+      - name: 选定 Xcode 27.2
         run: |
-          echo "--- 可用的 Xcode ---"
-          ls -d /Applications/Xcode*.app || true
-          # 若镜像默认 Xcode 不是想要的，在这里显式指定。按 runner-probe 的结果改：
-          # sudo xcode-select -s /Applications/Xcode_27.2.app
+          # runner-probe 已确认 xcode-27 镜像上有 Xcode_27.2.app，
+          # 和参考项目的 ci_post_clone.sh 选的版本一致（同一代编译器）。
+          sudo xcode-select -s /Applications/Xcode_27.2.app
+          xcode-select -p
           xcodebuild -version
 
       - name: 把部署目标改成 ${{ inputs.deployment_target }}
