@@ -1,12 +1,13 @@
+# 阶段 0.1：把部署目标改成 16.4 编译一次，只看错误清单，不修。
+#
+# 为什么要裁 target：DshIOS 依赖 DshLiveActivity / DshShare / DshWatch，
+# 而 DshLiveActivity（widget 扩展）也编译整个 Shared/ 目录。扩展里
+# AppIntent.perform() 在 iOS 16.4 下不合法，它作为依赖先于主 App 失败，
+# xcodebuild 随即中止整轮 —— 只能看到那一个文件的 8 条错误。
+# 裁掉三个扩展/手表 target 后，主 App 的完整错误清单才出得来。
+# 这也正是计划里的 A.3 步骤。
+#
 # 放到 fork 仓库的 .github/workflows/compat-164.yml
-#
-# 用途：计划里的「阶段 0.1」。
-# 把部署目标改成 16.4 编译一次，**只看错误清单，不修**。
-# 它一次性回答三件事：
-#   1. 这个 Xcode 接不接受 iOS 16.4 部署目标
-#   2. 152 个命中 iOS 17+ API 的文件，真实报错是什么（扫描器只是静态估计）
-#   3. `.onGeometryChange`(31处) / `@Entry`(13处) 到底要不要改（扫描器标了"待确认"）
-#
 # 手动触发：Actions → Compat 16.4 probe → Run workflow
 name: Compat 16.4 probe
 
@@ -17,18 +18,18 @@ on:
         description: '要试的部署目标'
         required: false
         default: '16.4'
-      runner:
-        description: 'runner 标签（runner-probe 已确认 xcode-27 可用且含 Xcode 27.2）'
+      trim:
+        description: '裁掉扩展/手表 target（true/false）'
         required: false
-        default: 'xcode-27'
+        default: 'true'
 
 permissions:
   contents: read
 
 jobs:
   compile:
-    runs-on: ${{ inputs.runner }}
-    timeout-minutes: 60
+    runs-on: xcode-27
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
 
@@ -40,26 +41,25 @@ jobs:
 
       - name: 选定 Xcode 27.2
         run: |
-          # runner-probe 已确认 xcode-27 镜像上有 Xcode_27.2.app，
-          # 和参考项目的 ci_post_clone.sh 选的版本一致（同一代编译器）。
           sudo xcode-select -s /Applications/Xcode_27.2.app
           xcode-select -p
           xcodebuild -version
 
-      - name: 把部署目标改成 ${{ inputs.deployment_target }}
+      - name: 改部署目标是 ${{ inputs.deployment_target }}
         working-directory: app
         run: |
-          echo "改之前："
-          grep -A3 'deploymentTarget:' project.yml
-          # 只改 iOS 那一行的值
           sed -i.bak -E "s/^(    iOS: )\"[0-9.]+\"/\1\"${{ inputs.deployment_target }}\"/" project.yml
-          echo "改之后："
-          grep -A3 'deploymentTarget:' project.yml
           grep -q "iOS: \"${{ inputs.deployment_target }}\"" project.yml \
             || { echo "project.yml: deploymentTarget 没改成" >&2; exit 1; }
+          grep -A3 'deploymentTarget:' project.yml
 
-      # 复用仓库自己的脚本：装工具、下载 nodejs-mobile/Python、编译 libgit2、
-      # 组装引擎、xcodegen generate。和 Xcode Cloud 走的是同一条路。
+      - name: 裁掉扩展/手表 target
+        if: inputs.trim == 'true'
+        run: |
+          python3 scripts/ci/trim_targets.py app/project.yml
+          echo "--- 裁剪后剩余 target ---"
+          grep -E '^  [A-Za-z_][A-Za-z0-9_]*:$' app/project.yml || true
+
       - name: 准备工程（ci_post_clone.sh）
         env:
           HOMEBREW_NO_AUTO_UPDATE: 1
@@ -71,8 +71,6 @@ jobs:
         continue-on-error: true
         run: |
           set +e
-          # 不用 -quiet：要的就是全部诊断。
-          # 不用 -sdk iphonesimulator：同时验证真机 SDK 这条真实路径。
           xcodebuild \
             -project DshIOS.xcodeproj \
             -scheme DshIOS \
@@ -98,16 +96,21 @@ jobs:
             echo "--- availability 相关（部署目标太低）---"
             grep -c "is only available in iOS" "$log" || true
             echo
-            echo "--- 类型检查超时（旧编译器的死结，R5）---"
+            echo "--- 类型检查超时（R5 的死结）---"
             grep -c "reasonable time" "$log" || true
             echo
-            echo "--- 按文件统计前 30 名 ---"
+            echo "--- 按文件统计前 40 名 ---"
             grep ' error: ' "$log" 2>/dev/null \
               | sed -E 's#^/.*/([^/]+\.swift):[0-9]+:[0-9]+: error:.*#\1#' \
-              | grep '\.swift$' | sort | uniq -c | sort -rn | head -30 || true
+              | grep '\.swift$' | sort | uniq -c | sort -rn | head -40 || true
             echo
-            echo "--- 前 80 条 error ---"
-            grep ' error: ' "$log" 2>/dev/null | head -80 || true
+            echo "--- 按错误类型统计 ---"
+            grep ' error: ' "$log" 2>/dev/null \
+              | sed -E 's/^.* error: //' \
+              | sed -E "s/'[^']*'/'X'/g" | sort | uniq -c | sort -rn | head -25 || true
+            echo
+            echo "--- 前 120 条 error ---"
+            grep ' error: ' "$log" 2>/dev/null | head -120 || true
           else
             echo "没有 build.log"
           fi
