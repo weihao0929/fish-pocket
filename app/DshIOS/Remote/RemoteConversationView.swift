@@ -29,6 +29,12 @@ struct RemoteConversationView: View {
 
     private static let bottomId = "remote-timeline-bottom"
 
+    /// The question the alert asks, as one typed value: a ternary of two literals inside the
+    /// alert chain leaves the whole chain to inference, which the compiler gives up on.
+    private var takeoverTitle: LocalizedStringKey {
+        takeoverAsk == true ? "接管这个会话？" : "交还这个会话？"
+    }
+
     var body: some View {
         Group {
             if let model {
@@ -167,7 +173,7 @@ struct RemoteConversationView: View {
             .environment(\.systemLists, true)
             .sheetNotices()
         }
-        .alert(takeoverAsk == true ? "接管这个会话？" : "交还这个会话？", isPresented: Binding(get: { takeoverAsk != nil }, set: { if !$0 { takeoverAsk = nil } }), presenting: takeoverAsk) { enable in
+        .alert(takeoverTitle, isPresented: Binding(get: { takeoverAsk != nil }, set: { if !$0 { takeoverAsk = nil } }), presenting: takeoverAsk) { enable in
             Button(enable ? "接管" : "交还") { Task { await model.setTakeover(enable) } }
             Button("取消", role: .cancel) {}
         } message: { enable in

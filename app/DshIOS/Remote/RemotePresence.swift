@@ -1,4 +1,5 @@
 import ActivityKit
+import Combine
 import Foundation
 import UIKit
 
@@ -11,6 +12,8 @@ final class RemotePresence {
     static let shared = RemotePresence()
 
     private weak var app: AppModel?
+    /// Holds the follow of `objectWillChange`.
+    private var observation: AnyCancellable?
     /// Requests already said.
     private var announced: Set<String> = []
 
@@ -23,11 +26,15 @@ final class RemotePresence {
 
     private func observe() {
         guard let app else { return }
-        let (attention, requests) = withObservationTracking { (app.remote.attention, app.remote.requests) } onChange: { [weak self] in
-            Task { @MainActor in self?.observe() }
+        // `withObservationTracking` is iOS 17: the model is a plain `ObservableObject`, so a
+        // change comes through `objectWillChange`. One subscription lasts as long as the app.
+        if observation == nil {
+            observation = app.objectWillChange.sink { [weak self] in
+                Task { @MainActor in self?.observe() }
+            }
         }
         app.remoteWorkChanged()
-        announce(attention, requests: requests, in: app)
+        announce(app.remote.attention, requests: app.remote.requests, in: app)
     }
 
     /// A request waits where the user is not looking: in the app a toast with the way there;
