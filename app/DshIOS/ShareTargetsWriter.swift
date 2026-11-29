@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 
 /// Keeps the share extension's Bots and group chats (`ShareTargets`) in step with the team:
@@ -17,6 +18,7 @@ final class ShareTargetsWriter {
     /// The look each drawn avatar was drawn from, by file name.
     private var drawn: [String: String] = [:]
     private var pendingWrite: Task<Void, Never>?
+    private var observation: AnyCancellable?
 
     private init() {}
 
@@ -25,17 +27,24 @@ final class ShareTargetsWriter {
         observe()
     }
 
+    /// `withObservationTracking` is iOS 17 (`Observation`). The app model is a plain
+    /// `ObservableObject` now, so this listens for any change to it and writes after the
+    /// same pause; the write itself is skipped when the list comes out unchanged.
     private func observe() {
         guard let app else { return }
-        let listed = withObservationTracking { Self.listed(in: app) } onChange: { [weak self] in
-            Task { @MainActor in self?.observe() }
+        observation = app.objectWillChange.sink { [weak self] in
+            Task { @MainActor in self?.scheduleWrite() }
         }
-        guard let listed else { return }
+        scheduleWrite()
+    }
+
+    private func scheduleWrite() {
         pendingWrite?.cancel()
         pendingWrite = Task { [weak self] in
             try? await Task.sleep(for: Self.debounce)
-            guard !Task.isCancelled else { return }
-            self?.write(bots: listed.bots, rooms: listed.rooms)
+            guard !Task.isCancelled, let self, let app = self.app,
+                  let listed = Self.listed(in: app) else { return }
+            self.write(bots: listed.bots, rooms: listed.rooms)
         }
     }
 

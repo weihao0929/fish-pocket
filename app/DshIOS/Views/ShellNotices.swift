@@ -128,7 +128,7 @@ private struct ReadAloudBar: View {
     var body: some View {
         HStack(spacing: 4) {
             Image(systemName: "speaker.wave.2.fill")
-                .symbolEffect(.variableColor.iterative, isActive: !reading.paused)
+                .variableColorEffect(isActive: !reading.paused)
                 .foregroundStyle(Palette.secondary)
                 .padding(.leading, 14)
             (reading.paused ? Text("朗读已暂停") : Text("正在朗读"))

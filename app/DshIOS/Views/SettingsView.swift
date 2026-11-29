@@ -645,7 +645,7 @@ private struct EngineLogView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(16)
         }
-        .defaultScrollAnchor(.bottom)
+        .defaultScrollAnchorCompat(.bottom)
         .background(Palette.grouped)
         .safeAreaInset(edge: .top, spacing: 0) {
             LogPrivacyNote()

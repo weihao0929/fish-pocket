@@ -34,3 +34,27 @@ enum MiniAppDataStores {
         }
     }
 }
+
+extension View {
+    /// `.defaultScrollAnchor(.bottom)` is iOS 17. Before it a log opens at the top and the
+    /// reader scrolls down; the content is all there, it just does not start at the end.
+    @ViewBuilder
+    func defaultScrollAnchorCompat(_ anchor: UnitPoint) -> some View {
+        if #available(iOS 17.0, *) {
+            self.defaultScrollAnchor(anchor)
+        } else {
+            self
+        }
+    }
+
+    /// `.symbolEffect(.variableColor...)` is iOS 17. Before it the speaker glyph stays still;
+    /// it dims while the reading is paused, which is the part that carries meaning.
+    @ViewBuilder
+    func variableColorEffect(isActive: Bool) -> some View {
+        if #available(iOS 17.0, *) {
+            self.symbolEffect(.variableColor.iterative, isActive: isActive)
+        } else {
+            self.opacity(isActive ? 1 : 0.45)
+        }
+    }
+}
