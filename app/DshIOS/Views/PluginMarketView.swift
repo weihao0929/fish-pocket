@@ -2,8 +2,8 @@ import SwiftUI
 
 /// One read of a market index: the query, then pages appended to `entries`.
 @MainActor
-@Observable
-final class PluginMarketModel {
+
+final class PluginMarketModel: ObservableObject {
     struct Query: Equatable {
         var text = ""
         var category: String?
@@ -14,32 +14,32 @@ final class PluginMarketModel {
 
     enum SourceFailure: Equatable { case invalid, duplicate, unavailable, other(String) }
 
-    private(set) var indexes: [JSON]?
-    private(set) var indexesFailed = false
-    var selected: String?
-    var query = Query()
-    private(set) var result: JSON?
+    @Published private(set) var indexes: [JSON]?
+    @Published private(set) var indexesFailed = false
+    @Published var selected: String?
+    @Published var query = Query()
+    @Published private(set) var result: JSON?
     /// Every entry read so far, in index order; pages are counted in these.
-    private(set) var fetched: [JSON] = []
+    @Published private(set) var fetched: [JSON] = []
     /// What the market lists: a plugin the Fish Pocket service took down (`PluginReports`) is left out.
     var entries: [JSON] {
         let reports = PluginReports.shared
         return reports.takedowns.isEmpty ? fetched : fetched.filter { !reports.removed($0["name"].string ?? "") }
     }
-    private(set) var loading = false
-    private(set) var loadingMore = false
+    @Published private(set) var loading = false
+    @Published private(set) var loadingMore = false
     /// The first page's read failed: what the list shows is the last one read, or nothing.
-    private(set) var failure: String?
+    @Published private(set) var failure: String?
     /// 显示更多 failed, at the bottom where it was asked for.
-    private(set) var moreFailure: String?
-    private(set) var saving = false
-    private(set) var sourceFailure: SourceFailure?
+    @Published private(set) var moreFailure: String?
+    @Published private(set) var saving = false
+    @Published private(set) var sourceFailure: SourceFailure?
     /// What is listed came from `PluginStoreCache` and the engine has not answered for it yet: its
     /// installation states may be out of date, so nothing is installed from it.
-    private(set) var fromCache = false
+    @Published private(set) var fromCache = false
     /// The source `result` was read from.
-    private var shownURL: String?
-    private var generation = 0
+    @Published private var shownURL: String?
+    @Published private var generation = 0
 
     private let pageSize = 50
 
@@ -279,7 +279,7 @@ final class PluginMarketModel {
 
 /// 发现 (MK-01…MK-09): browse an index, search and filter it, and hand an install to P-10.
 struct PluginMarketPage: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app
     @State private var model = PluginMarketModel()
     @State private var managing = false
     @State private var search = ""
@@ -690,7 +690,7 @@ private struct MarketEntryDetail: View {
 
 /// MK-08: 安装「{name}」？ with where it comes from, then the install sheet.
 private struct MarketInstallConfirm: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app
     @Environment(\.dismiss) private var dismiss
     let choice: MarketChoice
 
@@ -750,7 +750,7 @@ private struct MarketInstallConfirm: View {
 
 /// MK-03: the index list, written whole with `setIndexes`.
 private struct MarketSourcesSheet: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app
     @Environment(\.dismiss) private var dismiss
     let model: PluginMarketModel
     @State private var draft = ""

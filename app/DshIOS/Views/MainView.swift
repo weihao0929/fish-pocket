@@ -14,7 +14,7 @@ struct MainView: View {
 
     enum Sheet: String, Identifiable { case settings, plugins, store, schedules, signIn, cordis, share, watch, capabilities, connectors, phoneControl, remote, fishPocket, deepSeekAccount, miniApps, imageGen, shortcuts; var id: String { rawValue } }
 
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
@@ -604,7 +604,7 @@ struct MainView: View {
         }
         .environment(\.openSession, OpenSessionAction(openSessionBox) { open(session: $0) })
         // This window's own: its pages' docks report here and its notices read here.
-        .environment(docks)
+        .environmentObject(docks).environment(\.optionalDocks, docks)
     }
 
     // MARK: Credentials
@@ -1780,7 +1780,7 @@ struct HomeBadges: Equatable {
 /// Counts the tab bar's badges and hands `MainView` the numbers, which change far less often than
 /// what they are counted from.
 private struct HomeBadgeCounter: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app
     @Binding var badges: HomeBadges
 
     var body: some View {

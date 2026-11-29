@@ -149,7 +149,7 @@ struct MiniAppsPage: View {
 private struct MiniAppRequestBar: View {
     /// No app of the user's own yet: ideas over the bar, and the bar asks what they want.
     let first: Bool
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app
     @State private var text = ""
     @FocusState private var typing: Bool
 

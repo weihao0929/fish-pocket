@@ -149,18 +149,18 @@ struct MiniAppScreen: View {
 }
 
 /// What the page reported, and a way to reload it.
-@MainActor @Observable
-final class MiniAppPage {
+@MainActor 
+final class MiniAppPage: ObservableObject {
     /// The latest error, shown until dismissed; nil once the user closes the banner.
-    var error: String?
+    @Published var error: String?
     /// The page has loaded (the launch screen goes).
-    var loaded = false
+    @Published var loaded = false
     /// The page's own background, as WebKit reads it: what shows beside the page where it keeps
     /// clear of the screen's edges (a phone on its side, iPhone Duo's column of system buttons).
-    var backdrop: Color?
+    @Published var backdrop: Color?
     /// Every error since the page loaded, for the agent.
-    private(set) var errors: [String] = []
-    @ObservationIgnored weak var webView: WKWebView?
+    @Published private(set) var errors: [String] = []
+    weak var webView: WKWebView?
 
     func report(_ message: String) {
         guard !errors.contains(message) else { return }

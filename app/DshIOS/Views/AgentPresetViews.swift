@@ -28,8 +28,8 @@ func presetHeldBack(_ presetId: String?) -> Bool { PtcMode.isHidden(presetId) }
 /// The Agent preset roster (`agentPresets/list`) with the display copy the web keeps
 /// for shipped presets: a preset that publishes no name is one of these.
 @MainActor
-@Observable
-final class AgentPresetCatalog {
+
+final class AgentPresetCatalog: ObservableObject {
     struct Option: Identifiable, Hashable {
         let id: String
         let name: String
@@ -46,10 +46,10 @@ final class AgentPresetCatalog {
         }
     }
 
-    private(set) var options: [Option] = []
+    @Published private(set) var options: [Option] = []
     /// The new-task default the Host reports.
-    private(set) var fallback = ""
-    private(set) var codingTools = true
+    @Published private(set) var fallback = ""
+    @Published private(set) var codingTools = true
 
     var visible: [Option] { options.filter { (codingTools || !$0.needsCodingTools) && !presetHeldBack($0.id) } }
 
@@ -84,7 +84,7 @@ final class AgentPresetCatalog {
 struct AgentPresetChip: View {
     let sessionId: String
     let catalog: AgentPresetCatalog
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app
     @State private var current: String?
     @State private var choosing = false
 

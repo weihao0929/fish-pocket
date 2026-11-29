@@ -1,4 +1,3 @@
-import Observation
 import SwiftUI
 
 /// Keeps the share extension's Bots and group chats (`ShareTargets`) in step with the team:
@@ -107,7 +106,7 @@ final class ShareTargetsWriter {
     private func draw(_ avatar: some View, look: String, to url: URL) {
         let name = url.lastPathComponent
         guard let app, drawn[name] != look || !FileManager.default.fileExists(atPath: url.path) else { return }
-        let renderer = ImageRenderer(content: avatar.environment(app))
+        let renderer = ImageRenderer(content: avatar.environmentObject(app).environment(\.optionalApp, app))
         renderer.scale = 3
         if let data = renderer.uiImage?.pngData() {
             try? data.write(to: url, options: .atomic)

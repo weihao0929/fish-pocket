@@ -1,6 +1,4 @@
 import Foundation
-import Observation
-
 /// Where the bottom docks of a window's pages start (a conversation's composer, Mini Apps'
 /// request bar), for the notices that sit just above them (`ShellNotices`). Below them, as a
 /// fallback, the edge a tab's pages end at, over the tab bar: a page without a dock keeps the
@@ -11,13 +9,13 @@ import Observation
 /// Only the docks write here, and only their own place; nothing they lay out reads it, so no
 /// value written here can come back to move the dock that wrote it.
 @MainActor
-@Observable
-final class BottomDocks {
-    private var tops: [UUID: CGFloat] = [:]
+
+final class BottomDocks: ObservableObject {
+    @Published private var tops: [UUID: CGFloat] = [:]
     /// The docks on screen, the one that came last at the end.
-    private var shown: [UUID] = []
+    @Published private var shown: [UUID] = []
     /// Of those, the fallback edges: any dock goes before them, whichever came on screen first.
-    private var edges: Set<UUID> = []
+    @Published private var edges: Set<UUID> = []
 
     /// The top of the dock that came on screen last, else of the fallback edge that did, in window
     /// coordinates; nil when there is neither.

@@ -1,6 +1,4 @@
 import Foundation
-import Observation
-
 /// Who a voice can be picked for, over the defaults in 设置 → 朗读 and 设置 → 语音通话.
 enum VoiceOwner: Hashable {
     case bot(String)
@@ -17,14 +15,14 @@ enum VoiceOwner: Hashable {
 /// The voices picked for single Bots and conversations, for calls and for reading aloud. Kept by
 /// the app on this device only: DS Bot and DSH know nothing of them.
 @MainActor
-@Observable
-final class VoiceChoices {
+
+final class VoiceChoices: ObservableObject {
     static let shared = VoiceChoices()
 
     private static let callKey = "callVoiceOverrides"
     private static let readingKey = "readingVoiceOverrides"
-    private var calls = UserDefaults.standard.dictionary(forKey: callKey) as? [String: String] ?? [:]
-    private var readings = UserDefaults.standard.dictionary(forKey: readingKey) as? [String: String] ?? [:]
+    @Published private var calls = UserDefaults.standard.dictionary(forKey: callKey) as? [String: String] ?? [:]
+    @Published private var readings = UserDefaults.standard.dictionary(forKey: readingKey) as? [String: String] ?? [:]
 
     private init() {}
 

@@ -23,7 +23,7 @@ struct FishPocketPrivacyNote: View {
 struct FishPocketPage: View {
     /// Opened because a conversation ran out of credits: the page is then about buying more.
     var topUp = false
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app
     @Environment(\.systemLists) private var systemLists
     @State private var selected: String?
     @State private var phoneSheet = false
@@ -80,7 +80,7 @@ struct FishPocketPage: View {
         .task { if account.packs.isEmpty { await account.loadPacks() } }
         .task(id: account.signedIn) { if !account.signedIn { await account.loadSignInOptions() } }
         .refreshable { await account.refresh() }
-        .sheet(isPresented: $phoneSheet) { PhoneSignInSheet().environment(app) }
+        .sheet(isPresented: $phoneSheet) { PhoneSignInSheet().environmentObject(app).environment(\.optionalApp, app) }
         .alert("退出登录", isPresented: $confirmingSignOut) {
             Button("取消", role: .cancel) {}
             Button("退出登录", role: .destructive) { Task { await account.signOut() } }
@@ -306,7 +306,7 @@ private struct CardSurface: ViewModifier {
 struct AppleSignInButton: View {
     /// A failure to show; nil clears it.
     let report: (String?) -> Void
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app
     @Environment(\.colorScheme) private var colorScheme
     @State private var nonce = FishPocketAccount.appleNonce()
     @State private var busy = false
@@ -349,7 +349,7 @@ struct AppleSignInButton: View {
 
 /// Phone number and SMS code (mainland China numbers).
 struct PhoneSignInSheet: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app
     @Environment(\.dismiss) private var dismiss
     @State private var phone = ""
     @State private var code = ""
@@ -727,7 +727,7 @@ struct FishPocketTopUpSheet: View {
 
 /// The Fish Pocket toast line (purchases credited, sign-in lost).
 struct FishPocketNotices: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app
 
     var body: some View {
         VStack {

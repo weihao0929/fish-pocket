@@ -80,7 +80,7 @@ struct SignInSheet: View {
     /// The Fish Pocket credits alternative; nil hides it.
     var useFishPocket: (() -> Void)?
 
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
     @State private var safari: SFSafariViewController?
@@ -275,7 +275,7 @@ struct SignInSheet: View {
 /// usage and top-up, with the API Key alternative and sign-out below.
 /// The DeepSeek API key as a way in of its own (设置 › 连接方式): set, replaced or cleared in an alert.
 struct DeepSeekKeyRow: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app
     @State private var keySet = false
     @State private var editing = false
     @State private var draft = ""
@@ -319,7 +319,7 @@ struct DeepSeekKeyRow: View {
 }
 
 struct AccountPage: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app
     @State private var signingIn = false
     @State private var autoStart = false
     @State private var signOutCheck: SignOutCheck?
@@ -354,7 +354,7 @@ struct AccountPage: View {
         .task { await account.refresh() }
         .refreshable { await account.refresh() }
         .sheet(isPresented: $signingIn) {
-            SignInSheet(autoStart: autoStart).environment(app)
+            SignInSheet(autoStart: autoStart).environmentObject(app).environment(\.optionalApp, app)
         }
         .alert("退出登录", isPresented: Binding(get: { signOutCheck != nil }, set: { if !$0 { signOutCheck = nil } }), presenting: signOutCheck) { _ in
             Button("取消", role: .cancel) {}
@@ -540,7 +540,7 @@ struct AccountAvatar: View {
 
 /// Shell notices from the account: the toast line and the notification card.
 struct AccountNotices: View {
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app
     @Environment(\.openURL) private var openURL
 
     var body: some View {

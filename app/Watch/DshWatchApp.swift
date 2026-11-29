@@ -10,7 +10,7 @@ struct DshWatchApp: App {
     var body: some Scene {
         WindowGroup {
             NavigationStack { HomeView() }
-                .environment(model)
+                .environmentObject(model)
                 .onAppear { model.start() }
         }
         .onChange(of: scenePhase) { _, phase in

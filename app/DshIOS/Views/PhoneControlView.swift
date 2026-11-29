@@ -108,8 +108,8 @@ struct PhoneControlView: View {
     }
 }
 
-@MainActor @Observable
-final class PhoneControlService {
+@MainActor 
+final class PhoneControlService: ObservableObject {
     enum State: Equatable {
         case checking, notInstalled, stopped, running
 
@@ -131,7 +131,7 @@ final class PhoneControlService {
         }
     }
 
-    private(set) var state: State = .checking
+    @Published private(set) var state: State = .checking
 
     /// iCTRL's unauthenticated status endpoint; it answers only on this phone.
     private static let whoami = URL(string: "http://127.0.0.1:8200/whoami")!

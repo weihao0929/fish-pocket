@@ -113,7 +113,7 @@ struct VolcKeySection: View {
 
     let purpose: Purpose
     var onReady: (() -> Void)?
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app
     @State private var speech = VolcSpeech.shared
     @State private var draft = ""
     @State private var checking = false

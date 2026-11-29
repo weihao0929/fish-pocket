@@ -10,7 +10,7 @@ struct ConversationActivity: View {
     let browserShown: Bool
     let openBrowser: () -> Void
     let openJobs: () -> Void
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app
 
     /// A subagent works in the browser of the conversation that started it, a Bot's chat in the Bot's.
     /// Not while the user has closed its picture.

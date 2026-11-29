@@ -1,6 +1,5 @@
 import AVFoundation
 import Foundation
-import Observation
 import Security
 
 /// Volcengine's speech (豆包语音): streaming recognition for hold-to-talk and calls, synthesis for
@@ -10,8 +9,8 @@ import Security
 /// credits. Volcengine only takes long-lived keys, so the relay holds the service's key and the
 /// app sends the account's runtime key.
 @MainActor
-@Observable
-final class VolcSpeech {
+
+final class VolcSpeech: ObservableObject {
     static let shared = VolcSpeech()
 
     /// How the app reaches Volcengine.
@@ -53,7 +52,7 @@ final class VolcSpeech {
     private static let routeKey = "voiceVolcRoute"
 
     /// The saved key, or nil.
-    private(set) var key: String?
+    @Published private(set) var key: String?
     var resource: Resource {
         didSet { UserDefaults.standard.set(resource.rawValue, forKey: Self.resourceKey) }
     }
@@ -66,12 +65,12 @@ final class VolcSpeech {
             VoiceMessageSync.shared.sync()
         }
     }
-    private var storedRoute: Route
+    @Published private var storedRoute: Route
     /// The Fish Pocket account's runtime key on this device, while signed in.
-    private(set) var fishPocketKey: String?
+    @Published private(set) var fishPocketKey: String?
     /// The relay refused the runtime key: the account issues a new one.
-    @ObservationIgnored var onRuntimeKeyRefused: (() -> Void)?
-    @ObservationIgnored private var lastRepair: Date?
+    var onRuntimeKeyRefused: (() -> Void)?
+    private var lastRepair: Date?
 
     /// What to connect with, on the route picked; nil until that route is set up.
     var credential: VolcCredential? {

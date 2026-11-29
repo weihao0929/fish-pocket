@@ -10,7 +10,7 @@ import WatchConnectivity
 struct ExploreTabView: View {
     enum Route: Hashable { case miniApps, plugins, connectors, phoneControl, remote, watch, shortcuts, share, settings }
 
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app
     @Environment(\.scenePhase) private var scenePhase
     @Binding var path: [Route]
     @State private var phoneControl = PhoneControlService()

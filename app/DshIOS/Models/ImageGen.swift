@@ -1,6 +1,4 @@
 import Foundation
-import Observation
-
 /// Image generation comes from dsh-image-gen, a plugin built into the engine (pins.json). Its
 /// settings are the `image-gen` namespace, read and written through the shared settings mirror;
 /// its API keys are credentials; what settings cannot do (testing a connection, listing a
@@ -307,17 +305,17 @@ enum ImageGenProbe: Equatable {
 
 /// The plugin's routes, and the subscription sign-ins in flight.
 @MainActor
-@Observable
-final class ImageGenModel {
+
+final class ImageGenModel: ObservableObject {
     static let namespace = "image-gen"
     static let routes = "plugins/dsh-image-gen"
 
-    @ObservationIgnored private let client: EngineClient
-    private(set) var accounts: [ImageGenProvider: ImageGenAccount] = [:]
+    private let client: EngineClient
+    @Published private(set) var accounts: [ImageGenProvider: ImageGenAccount] = [:]
     /// Sign-ins whose browser page is open: polled until they land, for the plugin's 10-minute window.
-    private(set) var pendingSignIns: [ImageGenProvider: Date] = [:]
+    @Published private(set) var pendingSignIns: [ImageGenProvider: Date] = [:]
     /// `GET studio`: every provider's current profile (model, models, signed in), read on demand.
-    private(set) var studio: JSON?
+    @Published private(set) var studio: JSON?
 
     init(client: EngineClient) {
         self.client = client

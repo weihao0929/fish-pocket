@@ -19,7 +19,7 @@ extension View {
 private struct ImagePasteModifier: ViewModifier {
     let focused: Bool
     let composer: ComposerModel
-    @Environment(AppModel.self) private var app
+    @EnvironmentObject private var app
 
     func body(content: Content) -> some View {
         content.onChange(of: focused, initial: true) { _, now in

@@ -8,11 +8,11 @@ import SwiftUI
 /// operations act on the tab it names or, without one, the tab it last used. So a link the user
 /// opens in a new tab, or a tab the user brings to the front, does not move the agent elsewhere.
 @MainActor
-@Observable
-final class BrowserModel {
+
+final class BrowserModel: ObservableObject {
     @MainActor
-    @Observable
-    final class Tab: Identifiable {
+    
+    final class Tab: ObservableObject, Identifiable {
         /// Short and stable while the app runs (`t1`, `t2`…): the agent names tabs by it.
         let id: String
         /// The live page; nil once it was let go to save memory, until it is wanted again.
@@ -39,37 +39,37 @@ final class BrowserModel {
         var title: String?
     }
 
-    private(set) var tabs: [Tab] = []
-    private(set) var selectedId: String?
+    @Published private(set) var tabs: [Tab] = []
+    @Published private(set) var selectedId: String?
     /// The tabs open when the app last ran, until they are restored or something else is opened.
-    private(set) var restorable: [Saved] = []
+    @Published private(set) var restorable: [Saved] = []
     /// The tab the agent last worked in: its operations go there unless they name another.
-    @ObservationIgnored private(set) var agentTabId: String?
+    private(set) var agentTabId: String?
     /// The user opened a blank tab: its address bar takes the keyboard when it shows.
-    @ObservationIgnored var focusesAddress = false
+    var focusesAddress = false
 
-    @ObservationIgnored let origin: URL
+    let origin: URL
     /// Whose browser it is (`BrowserOwnership`): a conversation's session id, or `bot:<id>`.
-    @ObservationIgnored let owner: String
+    let owner: String
     /// The conversation last at work in it, a Bot's latest part for a Bot's browser: downloads go to
     /// its working directory.
-    @ObservationIgnored var conversation: String
+    var conversation: String
     /// The agent's kept scripts (`addScript`), run in every tab on every page load until the app restarts.
-    @ObservationIgnored var keptScripts: [BrowserScript] = []
-    @ObservationIgnored var scriptCount = 0
+    var keptScripts: [BrowserScript] = []
+    var scriptCount = 0
     /// Files any tab downloaded, and the ones still coming.
-    @ObservationIgnored var downloads: [BrowserDownload] = []
-    @ObservationIgnored private let storageKey: String
-    @ObservationIgnored private var restorableSelected = 0
-    @ObservationIgnored private var nextId = 1
+    var downloads: [BrowserDownload] = []
+    private let storageKey: String
+    private var restorableSelected = 0
+    private var nextId = 1
     /// The chat's small picture of the tab in front (`BrowserThumbnail.swift`): how many chats show
     /// it, what takes one every few seconds while they do, the one picture being taken, whether the
     /// page changed since, and when the last was taken.
-    @ObservationIgnored var thumbnailWatchers = 0
-    @ObservationIgnored var thumbnailTicker: Task<Void, Never>?
-    @ObservationIgnored var thumbnailTask: Task<Void, Never>?
-    @ObservationIgnored var thumbnailDue = false
-    @ObservationIgnored var thumbnailTaken = Date.distantPast
+    var thumbnailWatchers = 0
+    var thumbnailTicker: Task<Void, Never>?
+    var thumbnailTask: Task<Void, Never>?
+    var thumbnailDue = false
+    var thumbnailTaken = Date.distantPast
 
     var selected: Tab? { tabs.first { $0.id == selectedId } }
     /// The address of the tab in front.
@@ -81,7 +81,7 @@ final class BrowserModel {
     /// When the user closed the chat's small picture of the page (`BrowserThumbnail`); nil while it
     /// shows. The tabs stay as they are; the picture comes back when the agent next comes to the
     /// browser or the user opens a link. Kept in memory only: the app starts again with it shown.
-    private(set) var previewHiddenAt: Date?
+    @Published private(set) var previewHiddenAt: Date?
     var previewHidden: Bool { previewHiddenAt != nil }
 
     func hidePreview() { previewHiddenAt = Date() }
@@ -92,7 +92,7 @@ final class BrowserModel {
     // MARK: One per owner
 
     /// The browsers, by owner. Observed, so a conversation can show that its browser has a page.
-    @MainActor @Observable final class Registry {
+    @MainActor final class Registry: ObservableObject {
         fileprivate(set) var models: [String: BrowserModel] = [:]
     }
     static let registry = Registry()

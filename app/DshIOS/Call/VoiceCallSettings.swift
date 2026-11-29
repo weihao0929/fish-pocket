@@ -1,5 +1,4 @@
 import AVFoundation
-import Observation
 import SwiftUI
 
 /// 设置 → 语音通话: the voice the answers are spoken in, each one heard before picking it, and
@@ -264,23 +263,23 @@ private struct DefaultVoiceRow: View {
 
 /// A voice heard before it is picked: a line spoken through the same synthesis a call uses.
 @MainActor
-@Observable
-final class VoicePreview {
+
+final class VoicePreview: ObservableObject {
     static let shared = VoicePreview()
 
     /// Where the voice will be heard, which the sample line says.
     enum Purpose { case call, reading }
 
     /// The voice being heard, and the one whose sound has not come yet.
-    private(set) var playing: String?
-    private(set) var loading: String?
+    @Published private(set) var playing: String?
+    @Published private(set) var loading: String?
 
-    @ObservationIgnored private var synthesizer: CallSynthesizer?
-    @ObservationIgnored private var engine: AVAudioEngine?
-    @ObservationIgnored private var player: AVAudioPlayerNode?
-    @ObservationIgnored private var pending = 0
-    @ObservationIgnored private var made = false
-    @ObservationIgnored private var carry: UInt8?
+    private var synthesizer: CallSynthesizer?
+    private var engine: AVAudioEngine?
+    private var player: AVAudioPlayerNode?
+    private var pending = 0
+    private var made = false
+    private var carry: UInt8?
     private let format = AVAudioFormat(standardFormatWithSampleRate: 24_000, channels: 1)!
 
     private init() {}
