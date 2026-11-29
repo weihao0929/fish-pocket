@@ -321,42 +321,42 @@
         }
       }
     },
-    "在 iPhone 上打开 Fish Pocket" : {
+    "在 iPhone 上打开 AI Pocket" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在 iPhone 上打开 Fish Pocket"
+            "value" : "在 iPhone 上打开 AI Pocket"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在 iPhone 上打開 Fish Pocket"
+            "value" : "在 iPhone 上打開 AI Pocket"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open Fish Pocket on your iPhone"
+            "value" : "Open AI Pocket on your iPhone"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre Fish Pocket en tu iPhone"
+            "value" : "Abre AI Pocket en tu iPhone"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPhone で Fish Pocket を開いてください"
+            "value" : "iPhone で AI Pocket を開いてください"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iPhone에서 Fish Pocket을 여세요"
+            "value" : "iPhone에서 AI Pocket을 여세요"
           }
         }
       }

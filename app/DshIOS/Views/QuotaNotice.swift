@@ -96,11 +96,11 @@ struct QuotaNotice: View {
     private func fishPocketButton(primary: Bool) -> some View {
         let style: CapsuleButtonStyle = .capsule(primary ? .primary : .outline, height: 44)
         if app.fishPocket.signedIn, (app.fishPocket.balance ?? 0) > 0, resendText != nil {
-            Button("改用 Fish Pocket 发送") { Task { await switchAndResend() } }
+            Button("改用 AI Pocket 发送") { Task { await switchAndResend() } }
                 .buttonStyle(style)
                 .disabled(switching)
         } else {
-            Button("用 Fish Pocket 继续") {
+            Button("用 AI Pocket 继续") {
                 Haptics.tap()
                 if app.fishPocket.signedIn { app.fishPocket.quotaPrompt = true } else { app.requestCredentials(.fishPocket) }
             }
@@ -117,13 +117,13 @@ struct QuotaNotice: View {
         // Signing in just now offers its models only once the catalog is read again.
         if offered() == nil { await catalog.loadCatalog(model) }
         guard let choice = offered() else {
-            model.toast(String(localized: "没能切换到 Fish Pocket，请稍后再试。"))
+            model.toast(String(localized: "没能切换到 AI Pocket，请稍后再试。"))
             return
         }
         do {
             try await model.applyModel(provider: choice.provider, model: choice.model, effort: nil)
         } catch {
-            model.toast(String(localized: "没能切换到 Fish Pocket，请稍后再试。"))
+            model.toast(String(localized: "没能切换到 AI Pocket，请稍后再试。"))
             return
         }
         await model.send(text: text)

@@ -371,9 +371,9 @@ struct TurnFailure {
         case "ACCOUNT_SIGN_IN_REQUIRED": message = String(localized: "请先登录 DeepSeek，并确认请求地址支持账号认证。")
         // The Fish Pocket gateway names itself in its refusals; the engine wraps them ("402: {…}").
         case "QUOTA", "ACCOUNT_QUOTA":
-            message = raw.contains("Fish Pocket") ? String(localized: "Fish Pocket 余额不足，请充值后继续。") : String(localized: "当前请求的额度已用尽")
+            message = raw.contains("AI Pocket") ? String(localized: "Fish Pocket 余额不足，请充值后继续。") : String(localized: "当前请求的额度已用尽")
         case "AUTH":
-            message = raw.contains("Fish Pocket") ? String(localized: "Fish Pocket 登录已失效，请重新登录。") : String(localized: "API 密钥无效")
+            message = raw.contains("AI Pocket") ? String(localized: "Fish Pocket 登录已失效，请重新登录。") : String(localized: "API 密钥无效")
         // DeepSeek's safety review stopped the answer: "… content safety review: <DeepSeek's reason, if any>".
         case "CONTENT_REFUSED":
             let reason = raw.range(of: "safety review:").map { raw[$0.upperBound...].trimmingCharacters(in: .whitespaces) } ?? ""

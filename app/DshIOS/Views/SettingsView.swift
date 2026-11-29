@@ -230,7 +230,7 @@ private struct SettingsList: View {
         .alert("重启 App 后生效", isPresented: $languageChanged) {
             Button("好", role: .cancel) {}
         } message: {
-            Text("退出 Fish Pocket 再重新打开，界面就会换成新的语言。")
+            Text("退出 AI Pocket 再重新打开，界面就会换成新的语言。")
         }
         .alert("启用完全权限？", isPresented: $confirmingFullAccess) {
             Button("取消", role: .cancel) {}
@@ -680,7 +680,7 @@ private struct ShareAppRow: View {
         HStack(spacing: 12) {
             AppIconMark(size: 40)
             VStack(alignment: .leading, spacing: 2) {
-                Text("分享 Fish Pocket")
+                Text("分享 AI Pocket")
                 Text("海报、二维码或链接").font(.footnote).foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)

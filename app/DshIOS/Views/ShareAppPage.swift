@@ -40,7 +40,7 @@ struct ShareAppPage: View {
                 .padding(.bottom, 16)
         }
         .background(Palette.grouped)
-        .navigationTitle("分享 Fish Pocket")
+        .navigationTitle("分享 AI Pocket")
         .navigationBarTitleDisplayMode(.inline)
         // Whoever came this far needs no card asking them to.
         .onAppear { SupportPrompt.settle() }
@@ -86,7 +86,7 @@ struct ShareAppPage: View {
                         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                         .overlay { RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Palette.stroke) }
                         .shadow(color: .black.opacity(0.08), radius: 16, y: 6)
-                        .accessibilityLabel(Text("Fish Pocket 分享海报，带二维码"))
+                        .accessibilityLabel(Text("AI Pocket 分享海报，带二维码"))
                 } else {
                     ProgressView().frame(height: 320)
                 }
@@ -121,7 +121,7 @@ struct ShareAppPage: View {
                     .disabled(poster == nil || saving)
                 if let poster {
                     let image = Image(uiImage: poster)
-                    ShareLink(item: image, preview: SharePreview("Fish Pocket", image: image)) {
+                    ShareLink(item: image, preview: SharePreview("AI Pocket", image: image)) {
                         Label("分享", systemImage: "square.and.arrow.up")
                     }
                     .buttonStyle(.capsule())
@@ -172,7 +172,7 @@ enum PhotoAlbum {
     static func add(_ image: UIImage, app: AppModel) async {
         let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
         guard status == .authorized || status == .limited else {
-            app.showToast(String(localized: "没有相册权限，可以在系统设置里允许 Fish Pocket 添加照片"))
+            app.showToast(String(localized: "没有相册权限，可以在系统设置里允许 AI Pocket 添加照片"))
             Haptics.error()
             return
         }
@@ -259,7 +259,7 @@ struct SharePoster: View {
             }
             .frame(width: 26, height: 26)
             .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
-            Text(verbatim: "Fish Pocket")
+            Text(verbatim: "AI Pocket")
                 .font(.system(size: 14, weight: .bold))
                 .foregroundStyle(Self.ink)
             Spacer(minLength: 0)

@@ -169,7 +169,7 @@ final class RemoteStore: ObservableObject {
     func requestLogin(_ code: RemoteLoginCode) async throws {
         let device = UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone"
         try await RemoteClient(server: code.server).post("/auth/mobile-login/request", [
-            "userId": .string(code.userId), "loginToken": .string(code.token), "deviceName": .string("Fish Pocket · \(device)"),
+            "userId": .string(code.userId), "loginToken": .string(code.token), "deviceName": .string("AI Pocket · \(device)"),
         ], signed: false)
     }
 

@@ -70,7 +70,7 @@ final class OggOpusEncoder {
         head.appendLittleEndian(UInt16(0))
         head.append(0)
         var tags = Data("OpusTags".utf8)
-        let vendor = Data("Fish Pocket".utf8)
+        let vendor = Data("AI Pocket".utf8)
         tags.appendLittleEndian(UInt32(vendor.count))
         tags.append(vendor)
         tags.appendLittleEndian(UInt32(0))
