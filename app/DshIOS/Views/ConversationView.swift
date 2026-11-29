@@ -68,6 +68,11 @@ struct ConversationView: View {
     @State private var demoQuestion: PendingQuestion?
     #endif
 
+    /// A conversation that has not been started yet shows the model picker where the title goes.
+    private var showsModelPicker: Bool {
+        blank || (!model.loaded && app.sessions[sessionId]?.blank == true)
+    }
+
     var body: some View {
         Group {
             if let model {
@@ -355,7 +360,7 @@ struct ConversationView: View {
                         }
                     }
                     ToolbarItem(placement: titlePlacement) { SubagentSwitcher(sessionId: sessionId) }
-                } else if blank || (!model.loaded && app.sessions[sessionId]?.blank == true) {
+                } else if showsModelPicker {
                     ToolbarItem(placement: .principal) { ModelPicker(model: model, context: context) }
                 } else {
                     ToolbarItem(placement: titlePlacement) {
@@ -732,7 +737,7 @@ struct TimelineAnchor: ViewModifier {
                 .defaultScrollAnchor(.bottom, for: .sizeChanges)
                 .defaultScrollAnchor(.top, for: .alignment)
         } else {
-            content.defaultScrollAnchor(.bottom)
+            content.defaultScrollAnchorCompat(.bottom)
         }
     }
 }
@@ -753,7 +758,7 @@ struct TimelineRows<Rows: View>: View {
             rows
         } else {
             ZStack(alignment: .top) {
-                Color.clear.containerRelativeFrame(.vertical)
+                Color.clear.containerRelativeFrameVerticalCompat()
                 // At their own height: the stack would share the whole room out among them.
                 VStack { rows }.fixedSize(horizontal: false, vertical: true)
             }
@@ -1089,7 +1094,7 @@ private struct TimelineFollow: View {
             }
             .onChange(of: model.composer.bubbles.last?.id) { id in if id != nil { ownMessage() } }
             // A message queued or steered while the agent works shows at the foot: brought into view.
-            .onChange(of: queued) { old, new in if !Set(new).subtracting(old).isEmpty { ownMessage() } }
+            .onChange(of: queued) { _ in ownMessage() }
             .onChange(of: model.running) { running in if running { turnStarted() } }
     }
 }
@@ -2006,7 +2011,7 @@ private struct CommandBlock: View {
             }
             .frame(height: min(height, limit))
             .scrollBounceBehavior(.basedOnSize)
-            .scrollIndicatorsFlash(onAppear: true)
+            .scrollIndicatorsFlashCompat(onAppear: true)
             .background(Palette.field, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             if height > limit {
                 Text("内容较长，滑动查看全部").font(.caption).foregroundStyle(Palette.secondary)

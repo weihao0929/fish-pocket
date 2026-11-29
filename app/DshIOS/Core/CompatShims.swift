@@ -87,7 +87,7 @@ extension View {
     func searchableCompat(text: Binding<String>,
                           isPresented: Binding<Bool>,
                           placement: SearchFieldPlacement = .automatic,
-                          prompt: LocalizedStringKey? = nil) -> some View {
+                          prompt: LocalizedStringKey) -> some View {
         if #available(iOS 17.0, *) {
             self.searchable(text: text, isPresented: isPresented, placement: placement, prompt: prompt)
         } else {
@@ -142,6 +142,29 @@ extension MicrophonePermission {
         }
         return await withCheckedContinuation { continuation in
             AVAudioSession.sharedInstance().requestRecordPermission { continuation.resume(returning: $0) }
+        }
+    }
+}
+
+extension View {
+    /// `.containerRelativeFrame(.vertical)` is iOS 17. Before it the mark simply takes no room,
+    /// which leaves the rows at their own height in the scroll view either way.
+    @ViewBuilder
+    func containerRelativeFrameVerticalCompat() -> some View {
+        if #available(iOS 17.0, *) {
+            self.containerRelativeFrame(.vertical)
+        } else {
+            self
+        }
+    }
+
+    /// `.scrollIndicatorsFlash(onAppear:)` is iOS 17. Before it the bar simply does not flash.
+    @ViewBuilder
+    func scrollIndicatorsFlashCompat(onAppear: Bool) -> some View {
+        if #available(iOS 17.0, *) {
+            self.scrollIndicatorsFlash(onAppear: onAppear)
+        } else {
+            self
         }
     }
 }
