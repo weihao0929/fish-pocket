@@ -220,8 +220,8 @@ struct ConversationView: View {
         // keyboard would stay over the sheet; an answer comes first.
         .onChange(of: presentedInteractionId(model)) { id in if id != nil { dismissKeyboard() } }
         // An approval or question arriving: the one alert-like tap (as the web's warning tone).
-        .onChange(of: waitingInteraction(model)?.id) { old, new in
-            if let new, new != old { Haptics.warning() }
+        .onChange(of: waitingInteraction(model)?.id) { new in
+            if new != nil { Haptics.warning() }
         }
         // `initial:` is iOS 17: once on appearing, then on every change.
         .onAppear {

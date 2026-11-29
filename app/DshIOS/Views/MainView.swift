@@ -1379,16 +1379,26 @@ private struct TabBarAppearanceFollower: UIViewRepresentable {
             super.init(frame: frame)
             isUserInteractionEnabled = false
             guard #unavailable(iOS 26.0), UIDevice.current.userInterfaceIdiom == .phone else { return }
-            registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: Follower, _: UITraitCollection) in
-                // After UIKit and SwiftUI are done with the change, and once more a moment later
-                // for a bar SwiftUI updates after that.
-                DispatchQueue.main.async { view.refresh() }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { view.refresh() }
+            if #available(iOS 17.0, *) {
+                registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: Follower, _: UITraitCollection) in
+                    // After UIKit and SwiftUI are done with the change, and once more a moment later
+                    // for a bar SwiftUI updates after that.
+                    DispatchQueue.main.async { view.refresh() }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { view.refresh() }
+                }
             }
         }
 
         @available(*, unavailable)
         required init?(coder: NSCoder) { fatalError("not used from a nib") }
+
+        /// The same follow before iOS 17, which has no `registerForTraitChanges`.
+        override func traitCollectionDidChange(_ previous: UITraitCollection?) {
+            super.traitCollectionDidChange(previous)
+            guard #unavailable(iOS 17.0), previous?.userInterfaceStyle != traitCollection.userInterfaceStyle else { return }
+            DispatchQueue.main.async { self.refresh() }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { self.refresh() }
+        }
 
         /// The tab bar of this window: the tab view's controller is beside this view, not above it.
         private var bar: UITabBar? {
@@ -1440,7 +1450,12 @@ private struct SidebarToggle: ViewModifier {
     let system: Bool
 
     func body(content: Content) -> some View {
-        if system { content } else { content.toolbar(removing: .sidebarToggle) }
+        // `toolbar(removing:)` is iOS 17: before it the system's own button stays.
+        if #available(iOS 17.0, *), !system {
+            content.toolbar(removing: .sidebarToggle)
+        } else {
+            content
+        }
     }
 }
 
