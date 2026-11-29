@@ -171,7 +171,9 @@ struct RemoteConversationView: View {
             Button(enable ? "接管" : "交还") { Task { await model.setTakeover(enable) } }
             Button("取消", role: .cancel) {}
         } message: { enable in
-            Text(takeoverMessage(enable, model))
+            // Typed here: inferred inside the alert chain the compiler gives up on it.
+            let message: String = takeoverMessage(enable, model)
+            Text(message)
         }
         .onChange(of: model.notice) { text in
             guard let text else { return }

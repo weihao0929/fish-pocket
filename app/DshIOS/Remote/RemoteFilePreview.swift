@@ -231,7 +231,7 @@ struct RemoteFileView: View {
                 }
                 .padding(.vertical)
             }
-            .defaultScrollAnchor(.topLeading)
+            .defaultScrollAnchorCompat(.topLeading)
             .refreshable { reload() }
             .onAppear { if let lines { proxy.scrollTo(lines.lowerBound, anchor: .center) } }
         }

@@ -76,6 +76,12 @@ struct ConversationView: View {
         return app.sessions[sessionId]?.blank == true
     }
 
+    /// The session this one was started from, when this is a subagent's.
+    private func parentId(forSubagentOf model: SessionModel) -> String? {
+        guard model.subagentAddress != nil else { return nil }
+        return app.sessions[sessionId]?.parentId
+    }
+
     var body: some View {
         Group {
             if let model {
@@ -355,7 +361,7 @@ struct ConversationView: View {
             }
             // A Bot's chat has the Bot's own title instead of the session's.
             if bot == nil {
-                if model.subagentAddress != nil, let parent = app.sessions[sessionId]?.parentId {
+                if let parent = parentId(forSubagentOf: model) {
                     if !barButtonsAway {
                         ToolbarItem(placement: .topBarLeading) {
                             Button { app.open(session: parent) } label: { Image(systemName: "chevron.backward") }
