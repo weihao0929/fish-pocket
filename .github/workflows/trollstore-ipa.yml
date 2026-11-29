@@ -17,7 +17,7 @@ on:
         default: '16.4'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   package:
@@ -90,10 +90,17 @@ jobs:
           unzip -q "$ipa" -d "$tmp"
           app=$(find "$tmp/Payload" -maxdepth 1 -name '*.app' -print -quit)
           exec_name=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")
-          for fw in DshRoot nodejs-mobile-cordova python ffmpeg; do
-            bin="$app/Frameworks/$fw.framework/$fw"
-            if [ -f "$bin" ]; then
-              echo "  $fw: $(otool -D "$bin" | tail -1)"
+          echo "--- Frameworks 目录 ---"
+          ls "$app/Frameworks" 2>/dev/null || echo "  （没有 Frameworks 目录）"
+          echo
+          echo "--- 每个框架的 install name ---"
+          for fw in "$app"/Frameworks/*.framework; do
+            [ -d "$fw" ] || continue
+            name=$(basename "$fw" .framework)
+            bin="$fw/$name"
+            [ -f "$bin" ] || bin=$(find "$fw" -maxdepth 1 -type f -perm -u+x -print -quit)
+            if [ -n "$bin" ] && [ -f "$bin" ]; then
+              echo "  $name -> $(otool -D "$bin" 2>/dev/null | tail -1)"
             fi
           done
           echo
@@ -103,9 +110,32 @@ jobs:
           echo "--- 包大小 ---"
           du -sh "$app"
 
-      - name: 上传 IPA
+      - name: 上传 IPA（工作流产物，要登录才能下）
         uses: actions/upload-artifact@v4
         with:
           name: AiPocket-ipa
           path: app/build/ipa/AiPocket.ipa
           retention-days: 30
+
+      # 产物下载要登录 GitHub，国内还慢。发成公开 Release 资产以后，直接用链接下，
+      # 也能走 ghproxy 这类镜像加速。同一个 tag 一直覆盖，链接永远是这个。
+      - name: 发布到 Release（公开直链）
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="ipa-latest"
+          notes="AI Pocket · iOS 16.4+ · TrollStore 直装
+
+          - 构建：$(date -u '+%Y-%m-%d %H:%M UTC') · ${GITHUB_SHA:0:7}
+          - 大小：约 182 MB
+          - 安装：TrollStore 里选这个 IPA 直接装（详细步骤见 docs/install-ai-pocket.md）
+
+          sha256: $(shasum -a 256 app/build/ipa/AiPocket.ipa | cut -d' ' -f1)"
+
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release edit "$tag" --notes "$notes"
+          else
+            gh release create "$tag" --title "AI Pocket（TrollStore）" --notes "$notes" --prerelease
+          fi
+          gh release upload "$tag" app/build/ipa/AiPocket.ipa --clobber
+          echo "下载地址: https://github.com/${{ github.repository }}/releases/download/$tag/AiPocket.ipa"
