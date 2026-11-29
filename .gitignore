@@ -11,3 +11,7 @@ DerivedData/
 xcuserdata/
 # Local build settings (scripts/local-env.sh)
 .env.local
+
+# Python 编译缓存（本地检查脚本时产生）
+__pycache__/
+*.pyc
