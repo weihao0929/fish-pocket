@@ -123,3 +123,20 @@ jobs:
           path: /tmp/build.log
           retention-days: 30
           if-no-files-found: warn
+
+      # 上面那步是 continue-on-error，所以「没有 error 行」不代表编译过了：
+      # 依赖解析失败（exit 74）之类根本不进编译器，清单会是空的。放在最后，
+      # 日志已经上传完，失败也不影响取清单。
+      - name: 判定这次到底编译没有
+        if: always()
+        run: |
+          log=/tmp/build.log
+          if grep -q 'BUILD SUCCEEDED' "$log"; then
+            echo "编译通过"; exit 0
+          fi
+          if grep -qE '/[^ ]+\.swift:[0-9]+:[0-9]+: error: ' "$log"; then
+            echo "有 Swift 编译错误，清单见上一步"; exit 0
+          fi
+          echo "::error::这次没有编译：既没有 BUILD SUCCEEDED，也没有 Swift 编译错误（多半是依赖解析/网络）"
+          tail -40 "$log" || true
+          exit 1
