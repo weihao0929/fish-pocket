@@ -167,6 +167,30 @@ struct ConversationView: View {
         return app.sessions[sessionId]?.blank != true
     }
 
+    /// 会话标题菜单里的几页。整块抽出来：写在视图链里编译器推不出它的类型。
+    @ViewBuilder
+    private func headerSheetContent(_ chosen: SessionHeaderSheet, _ model: SessionModel) -> some View {
+        Group {
+            switch chosen {
+            case .subagents: SubagentCatalogSheet(rootId: sessionId)
+            case .jobs: JobsSheet(sessionId: sessionId, jobs: jobs)
+            case .reminders:
+                SheetStack {
+                    SchedulesView(sessionId: sessionId) { id in
+                        headerSheet = nil
+                        selection = id
+                    }
+                }
+                .environment(\.systemLists, true)
+            case .logExport: SessionLogExportSheet(sessionId: sessionId)
+            case .voice:
+                SheetStack { VoicePickerPage(owner: .session(sessionId)) }
+                    .settingsStyle()
+            }
+        }
+        .sheetNotices()
+    }
+
     var body: some View {
         Group {
             if let model {
@@ -458,27 +482,7 @@ struct ConversationView: View {
         .sheet(item: interactionBinding(model)) { sheet(for: $0, model) }
         .sheet(isPresented: $showNewWorkspace) { NewWorkspaceView() }
         .sheet(isPresented: $showDeepSeekImport) { DeepSeekImportSheet(workspaceId: app.workspace(of: sessionId)?.id) }
-        .sheet(item: $headerSheet) { sheet in
-            Group {
-                switch sheet {
-                case .subagents: SubagentCatalogSheet(rootId: sessionId)
-                case .jobs: JobsSheet(sessionId: sessionId, jobs: jobs)
-                case .reminders:
-                    SheetStack {
-                        SchedulesView(sessionId: sessionId) { id in
-                            headerSheet = nil
-                            selection = id
-                        }
-                    }
-                    .environment(\.systemLists, true)
-                case .logExport: SessionLogExportSheet(sessionId: sessionId)
-                case .voice:
-                    SheetStack { VoicePickerPage(owner: .session(sessionId)) }
-                        .settingsStyle()
-                }
-            }
-            .sheetNotices()
-        }
+        .sheet(item: $headerSheet) { chosen in headerSheetContent(chosen, model) }
         .sheet(item: $sharing) { focus in
             // Typed before the sheet builder: the optional chains and the search inside it are
             // more than the compiler will work through in one expression.
