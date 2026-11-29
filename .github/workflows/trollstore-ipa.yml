@@ -45,8 +45,11 @@ jobs:
             || { echo "project.yml: deploymentTarget 没改成" >&2; exit 1; }
           grep -A1 'deploymentTarget:' project.yml
 
-      - name: 裁掉不做的 target（分享扩展留着）
-        run: python3 scripts/ci/trim_targets.py app/project.yml --keep DshShare
+      - name: 裁掉不做的 target（分享扩展、小组件/实时活动留着）
+        run: python3 scripts/ci/trim_targets.py app/project.yml --keep DshShare --keep DshLiveActivity
+
+      - name: 把小组件/实时活动降到 iOS 16.4
+        run: python3 scripts/ci/downgrade-widgets.py .
 
       - name: 准备工程（ci_post_clone.sh：工具、nodejs-mobile、Python、libgit2、引擎、xcodegen）
         env:
