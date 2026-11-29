@@ -1873,7 +1873,7 @@ struct ReasoningSheet: View {
             translation.update(latest, running: model.reasoningStreaming(id))
             await translation.prepare()
         }
-        .onChange(of: text) { translation?.update(text, running: model?.reasoningStreaming(id) ?? false) }
+        .onChange(of: text) { _ in translation?.update(text, running: model?.reasoningStreaming(id) ?? false) }
         .onChange(of: model?.reasoningStreaming(id)) { streaming in translation?.update(latest, running: streaming ?? false) }
         .onDisappear { translation?.cancel() }
     }

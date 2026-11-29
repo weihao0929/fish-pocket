@@ -265,12 +265,12 @@ struct MainView: View {
         }
         .fullScreenCover(isPresented: $webOpen) { WebFallbackView() }
         // The Live Activity and the widgets; a cold launch keeps the link until this view is up.
-        .onChange(of: link?.token, initial: true) {
+        .onChange(of: link?.token, initial: true) { _ in
             guard let request = link else { return }
             link = nil
             Task { await follow(request.link) }
         }
-        .onChange(of: workspaceId) { WidgetSnapshotWriter.shared.refresh() }
+        .onChange(of: workspaceId) { _ in WidgetSnapshotWriter.shared.refresh() }
         .onAppear { settledWidth = sizeClass }
         .onChange(of: sizeClass) { size in
             if scenePhase == .active { settle(size) }
@@ -686,7 +686,7 @@ struct MainView: View {
         // links pushed as one stack takes another's place: a plugin's page stayed over the Bot
         // list, a file from the workbench over the conversation a Bot's chat was left for. They go
         // with the stack they were pushed on.
-        .onChange(of: storeOpen ? 0 : botOpen ? 1 : 2) { SplitDetail.popToRoot() }
+        .onChange(of: storeOpen ? 0 : botOpen ? 1 : 2) { _ in SplitDetail.popToRoot() }
     }
 
     /// The sidebar, as the split view is given it. Kept wide while the window is drawn narrow out

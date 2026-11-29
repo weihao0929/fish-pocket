@@ -33,7 +33,7 @@ struct VoiceCallSettingsPage: View {
         .scrollDismissesKeyboard(.immediately)
         .navigationTitle("语音通话")
         .navigationBarTitleDisplayMode(.inline)
-        .onChange(of: voice) { CallVoice.chosen = voice }
+        .onChange(of: voice) { _ in CallVoice.chosen = voice }
         .onDisappear { preview.stop() }
     }
 

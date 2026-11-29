@@ -103,7 +103,7 @@ struct RootView: View {
                 if DshLink(url: url) == .call { CallCenter.shared.expand(); return }
                 if let parsed = DshLink(url: url) { follow(LinkRequest(link: parsed)) }
             }
-            .onChange(of: inbox.request?.token, initial: true) {
+            .onChange(of: inbox.request?.token, initial: true) { _ in
                 guard let request = inbox.request else { return }
                 inbox.request = nil
                 follow(request)

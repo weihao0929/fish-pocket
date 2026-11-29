@@ -146,11 +146,11 @@ struct RemoteConversationView: View {
         )))
         .onChange(of: presented(model)?.id) { id in if id != nil { dismissKeyboard() } }
         .onChange(of: waiting(model)?.id) { old, new in if let new, new != old { Haptics.warning() } }
-        .onChange(of: model.optionsRequest) { panel = .options }
+        .onChange(of: model.optionsRequest) { _ in panel = .options }
         // Archived from here or from another device: the main view moves on, as with a local session.
         .onChange(of: model.meta?.archived) { archived in if archived == true { selection = nil } }
         // Read once it is on screen, and again when a turn ends while it is.
-        .onChange(of: "\(model.meta?.unread == true)-\(scenePhase == .active)", initial: true) {
+        .onChange(of: "\(model.meta?.unread == true)-\(scenePhase == .active)", initial: true) { _ in
             if scenePhase == .active { app.remote.markRead(sessionId) }
         }
         .sheet(item: interactionBinding(model)) { sheet(for: $0, model) }

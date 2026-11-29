@@ -84,7 +84,7 @@ struct CandidatePanel: View {
         .padding(.vertical, 2)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.grouped, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .onChange(of: rows.map(\.id) + [String(hit.trigger), String(searched)], initial: true) {
+        .onChange(of: rows.map(\.id) + [String(hit.trigger), String(searched)], initial: true) { _ in
             if let first = rows.first { onReturn(.pick(first.candidate)) }
             else { onReturn(hit.trigger == "/" || searched ? .send : .wait) }
         }

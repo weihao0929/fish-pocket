@@ -93,9 +93,9 @@ struct DrawerView: View {
             }
         }
         .task(id: search) { await searchRemote() }
-        .onChange(of: groupBy) { Haptics.select() }
-        .onChange(of: selection) { revealSelection() }
-        .onChange(of: selectionRowGroupId) { revealSelection() }
+        .onChange(of: groupBy) { _ in Haptics.select() }
+        .onChange(of: selection) { _ in revealSelection() }
+        .onChange(of: selectionRowGroupId) { _ in revealSelection() }
         .confirmationDialog("删除「\(removingWorkspace?.displayTitle ?? "")」？", isPresented: Binding(get: { removingWorkspace != nil }, set: { if !$0 { removingWorkspace = nil } }), titleVisibility: .visible) {
             Button("删除工作区", role: .destructive) {
                 if let workspace = removingWorkspace {
@@ -139,7 +139,7 @@ struct DrawerView: View {
             }
             .toolbar(.hidden, for: .navigationBar)
         }
-        .onChange(of: searchRequest) { openSearch() }
+        .onChange(of: searchRequest) { _ in openSearch() }
         .fullScreenCover(isPresented: $searchOpen, onDismiss: { search = "" }) { searchPage }
     }
 
@@ -173,7 +173,7 @@ struct DrawerView: View {
         .textInputAutocapitalization(.never)
         .autocorrectionDisabled()
         // ⌘F and the like.
-        .onChange(of: searchRequest) { searchActive = true }
+        .onChange(of: searchRequest) { _ in searchActive = true }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) { viewMenu(compact: true) }
             ToolbarItem(placement: .topBarTrailing) {
@@ -249,7 +249,7 @@ struct DrawerView: View {
         .presentationBackground(.clear)
         .onAppear { withAnimation(.easeOut(duration: 0.2)) { searchShown = true } }
         // The field's own ✕ (取消 before iOS 26) is the way out.
-        .onChange(of: searchActive) { if !searchActive { closeSearch() } }
+        .onChange(of: searchActive) { _ in if !searchActive { closeSearch() } }
     }
 
     private func openSearch() {

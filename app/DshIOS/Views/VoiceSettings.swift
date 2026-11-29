@@ -44,7 +44,7 @@ struct VoiceInputSettingsPage: View {
                 }
             }
             .groupedRow()
-            .onChange(of: preferences.source) { status = nil }
+            .onChange(of: preferences.source) { _ in status = nil }
 
             if preferences.source == .deepseek {
                 Section {
@@ -142,7 +142,7 @@ struct VolcKeySection: View {
                 }
             }
             .groupedRow()
-            .onChange(of: speech.route) { status = nil }
+            .onChange(of: speech.route) { _ in status = nil }
         }
 
         switch speech.route {
@@ -277,7 +277,7 @@ struct VolcKeySection: View {
             }
         }
         .groupedRow()
-        .onChange(of: speech.resource) { status = nil }
+        .onChange(of: speech.resource) { _ in status = nil }
     }
 
     private func step(_ number: Int, _ text: LocalizedStringKey) -> some View {
@@ -417,12 +417,12 @@ struct ReadAloudSettingsPage: View {
         .scrollDismissesKeyboard(.immediately)
         .navigationTitle("朗读")
         .navigationBarTitleDisplayMode(.inline)
-        .onChange(of: preferences.readingVoice) { ReadAloud.shared.stop() }
-        .onChange(of: preferences.readingSource) {
+        .onChange(of: preferences.readingVoice) { _ in ReadAloud.shared.stop() }
+        .onChange(of: preferences.readingSource) { _ in
             ReadAloud.shared.stop()
             preview.stop()
         }
-        .onChange(of: callVoice) { CallVoice.chosen = callVoice }
+        .onChange(of: callVoice) { _ in CallVoice.chosen = callVoice }
         .onDisappear {
             ReadAloud.shared.stop()
             preview.stop()
