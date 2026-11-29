@@ -2,6 +2,10 @@
 """从 app/project.yml 里去掉不需要的 target（阶段 A 用）。
 
 去掉 DshLiveActivity / DshShare / DshWatch，以及 DshIOS 对它们的依赖。
+另外去掉部署目标用不上的资源：
+  - AppShortcuts.xcstrings 只有 iOS 17 起支持（16.4 下是硬错误，
+    "AppShortcuts.xcstrings is only supported for iOS 17.0 and above"）。
+
 理由：
   - DshWatch 是 watchOS 10，本身就是 iOS 17 配对要求，16.4 用不上；
   - DshLiveActivity / DshShare 是 app-extension，扩展里 AppIntent.perform()
@@ -10,6 +14,7 @@
 
 用法: python3 scripts/ci/trim_targets.py app/project.yml
 """
+import os
 import re
 import sys
 
@@ -55,9 +60,40 @@ def drop_dependency_lines(lines, names):
     return out, removed
 
 
+def deployment_target(project_path):
+    """从 project.yml 里读 `deploymentTarget:` 下的 `iOS:`。"""
+    with open(project_path, "r", encoding="utf-8") as f:
+        text = f.read()
+    m = re.search(r"deploymentTarget:\s*\n(?:\s+[A-Za-z]+:\s*\"[^\"]*\"\s*\n)*?\s+iOS:\s*\"([0-9.]+)\"", text)
+    return m.group(1) if m else None
+
+
+def drop_unsupported_resources(project_path, target):
+    """去掉比部署目标要求更高的资源（目前只有 iOS 17 起的字符串目录）。"""
+    if not target:
+        return []
+    try:
+        major = int(str(target).split(".")[0])
+    except ValueError:
+        return []
+    if major >= 17:
+        return []
+    root = os.path.dirname(os.path.abspath(project_path))
+    dropped = []
+    for rel in ("DshIOS/AppShortcuts.xcstrings",):
+        full = os.path.join(root, rel)
+        if os.path.exists(full):
+            os.remove(full)
+            dropped.append(rel)
+    return dropped
+
+
 def main(path):
     with open(path, "r", encoding="utf-8") as f:
         lines = f.read().splitlines(keepends=True)
+
+    target = deployment_target(path)
+    removed_resources = drop_unsupported_resources(path, target)
 
     lines, removed_targets = drop_target_blocks(lines, set(DROP))
     lines, removed_deps = drop_dependency_lines(lines, set(DROP))
@@ -67,6 +103,8 @@ def main(path):
 
     print(f"removed targets: {removed_targets}")
     print(f"removed dependency lines: {removed_deps}")
+    print(f"deployment target: {target}")
+    print(f"removed resources: {removed_resources}")
 
     text = "".join(lines)
     leftover = [n for n in DROP if re.search(rf"^\s+-\s+target:\s*{n}\s*$", text, re.M)]
