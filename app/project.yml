@@ -353,6 +353,8 @@ targets:
     platform: iOS
     sources:
       - path: ShareExtension
+      # iOS 17 的空状态视图，16.4 下用它替身；扩展自己也画空状态，所以两边都要编。
+      - path: Shared/ContentUnavailableCompat.swift
       - path: Shared/ShareInbox.swift
       - path: Shared/DshLink.swift
       # Its strings live in the app's catalog: scripts/sync-strings.sh collects them with the app's.
