@@ -191,6 +191,83 @@ struct ConversationView: View {
         .sheetNotices()
     }
 
+    /// The next stretch of `content`: a few modifiers at a time, so no one
+    /// expression is more than the compiler will type-check.
+    private func contentActions<V: View>(_ view: V, _ model: SessionModel) -> some View {
+        view
+        .environment(\.conversationActions, conversationActions(model))
+        // Over the conversation on a phone, beside it where there is room.
+        .sheet(isPresented: workbenchShown(!workbenchBeside)) {
+            WorkbenchView(model: model, tab: $workbenchTab) { workbenchOpen = false }
+                .presentationDetents([.large])
+                .presentationCornerRadius(36)
+                // A pull over the terminal is meant for its scrollback; ✕ closes the sheet.
+                .interactiveDismissDisabled(workbenchTab == .terminal)
+        }
+        .fullScreenCover(isPresented: Binding(get: { fullBrowser != nil }, set: { if !$0 { fullBrowser = nil } })) {
+            if let fullBrowser {
+                FullScreenBrowser(model: fullBrowser) {
+                    // The chat's picture of the page is taken while the page is still on screen.
+                    fullBrowser.thumbnailStale(settle: 0)
+                    self.fullBrowser = nil
+                }
+            }
+        }
+        .onChange(of: workbenchOpen) { open in if open, workbenchBeside { splitSidebar.makeRoom() } }
+        .onChange(of: workbenchTab) { tab in WorkbenchTab.last = tab }
+        .focusedSceneValue(\.workbenchCommands, WorkbenchCommands(workbenchCommandsBox, available: !blank && hasTools, toggle: toggleWorkbench, open: openWorkbench))
+        // The sheet leaves the background live, so the composer keeps its focus and the
+        // keyboard would stay over the sheet; an answer comes first.
+        .onChange(of: presentedInteractionId(model)) { id in if id != nil { dismissKeyboard() } }
+        // An approval or question arriving: the one alert-like tap (as the web's warning tone).
+        .onChange(of: waitingInteraction(model)?.id) { old, new in
+            if let new, new != old { Haptics.warning() }
+        }
+        .onChange(of: pendingApprovalIds, initial: true) { ids in
+            if ids.isEmpty { approvalBatch = [] } else { approvalBatch.formUnion(ids) }
+        }
+        .task(id: app.questionRequests[sessionId]?.map(\.eventId)) { model.syncQuestionWaits() }
+        .sheet(item: interactionBinding(model)) { sheet(for: $0, model) }
+        .sheet(isPresented: $showNewWorkspace) { NewWorkspaceView() }
+        .sheet(isPresented: $showDeepSeekImport) { DeepSeekImportSheet(workspaceId: app.workspace(of: sessionId)?.id) }
+        .sheet(item: $headerSheet) { chosen in headerSheetContent(chosen, model) }
+    }
+
+    /// The next stretch of `content`: a few modifiers at a time, so no one
+    /// expression is more than the compiler will type-check.
+    private func contentSheets<V: View>(_ view: V, _ model: SessionModel) -> some View {
+        view
+        .sheet(item: $sharing) { focus in
+            // Typed before the sheet builder: the optional chains and the search inside it are
+            // more than the compiler will work through in one expression.
+            let rounds = ShareRound.rounds(of: model)
+            let title: String = app.durableTitle(of: sessionId) ?? model.title ?? String(localized: "新会话")
+            let openedAt: String? = focus.turn.flatMap { turn in rounds.first { $0.turns.contains(turn) }?.id }
+            SheetStack {
+                ConversationShareSheet(title: title, rounds: rounds, focus: openedAt)
+            }
+            .sheetNotices()
+        }
+        .alert("出错了", isPresented: Binding(get: { model.error != nil }, set: { if !$0 { model.error = nil } })) {
+            Button("好", role: .cancel) {}
+        } message: {
+            Text(model.error ?? "")
+        }
+        .environment(\.fileLinkScope, FileLinkScope(sessionId: sessionId, root: model.workingDirectory))
+        .modifier(BrowserLinkScope(sessionId: sessionId, beside: browserBeside))
+        .environment(\.sessionModel, model)
+    }
+
+    /// The bar's buttons are taken off it for the time the app is out of sight. iPhone Duo open shows
+    /// the bar buttons of a split view's detail in the column at its trailing edge. Off screen, iOS
+    /// draws the app folded and open again for the app switcher, and the buttons that column had
+    /// come back faded and take no tap, until another conversation is opened. Put on the bar again
+    /// as the app comes back, they are new to the column, which shows them as they are.
+    }
+
+    private func content(_ model: SessionModel) -> some View {
+        contentSheets(contentActions(contentBody(model), model), model)
+    }
     var body: some View {
         Group {
             if let model {
@@ -285,7 +362,7 @@ struct ConversationView: View {
     }
 
     @ViewBuilder
-    private func content(_ model: SessionModel) -> some View {
+    private func contentBody(_ model: SessionModel) -> some View {
         let blank = isBlank(model)
         // A conversation that has started: the bar carries its title menu, not the model picker.
         let started = !blank && model.subagentAddress == nil && !(!model.loaded && app.sessions[sessionId]?.blank == true)
@@ -447,68 +524,8 @@ struct ConversationView: View {
         // their own stacks, and without this closing the sheet takes this bar along.
         .toolbar(.visible, for: .navigationBar)
         .toolbar { conversationToolbar(model) }
-        .environment(\.conversationActions, conversationActions(model))
-        // Over the conversation on a phone, beside it where there is room.
-        .sheet(isPresented: workbenchShown(!workbenchBeside)) {
-            WorkbenchView(model: model, tab: $workbenchTab) { workbenchOpen = false }
-                .presentationDetents([.large])
-                .presentationCornerRadius(36)
-                // A pull over the terminal is meant for its scrollback; ✕ closes the sheet.
-                .interactiveDismissDisabled(workbenchTab == .terminal)
-        }
-        .fullScreenCover(isPresented: Binding(get: { fullBrowser != nil }, set: { if !$0 { fullBrowser = nil } })) {
-            if let fullBrowser {
-                FullScreenBrowser(model: fullBrowser) {
-                    // The chat's picture of the page is taken while the page is still on screen.
-                    fullBrowser.thumbnailStale(settle: 0)
-                    self.fullBrowser = nil
-                }
-            }
-        }
-        .onChange(of: workbenchOpen) { open in if open, workbenchBeside { splitSidebar.makeRoom() } }
-        .onChange(of: workbenchTab) { tab in WorkbenchTab.last = tab }
-        .focusedSceneValue(\.workbenchCommands, WorkbenchCommands(workbenchCommandsBox, available: !blank && hasTools, toggle: toggleWorkbench, open: openWorkbench))
-        // The sheet leaves the background live, so the composer keeps its focus and the
-        // keyboard would stay over the sheet; an answer comes first.
-        .onChange(of: presentedInteractionId(model)) { id in if id != nil { dismissKeyboard() } }
-        // An approval or question arriving: the one alert-like tap (as the web's warning tone).
-        .onChange(of: waitingInteraction(model)?.id) { old, new in
-            if let new, new != old { Haptics.warning() }
-        }
-        .onChange(of: pendingApprovalIds, initial: true) { ids in
-            if ids.isEmpty { approvalBatch = [] } else { approvalBatch.formUnion(ids) }
-        }
-        .task(id: app.questionRequests[sessionId]?.map(\.eventId)) { model.syncQuestionWaits() }
-        .sheet(item: interactionBinding(model)) { sheet(for: $0, model) }
-        .sheet(isPresented: $showNewWorkspace) { NewWorkspaceView() }
-        .sheet(isPresented: $showDeepSeekImport) { DeepSeekImportSheet(workspaceId: app.workspace(of: sessionId)?.id) }
-        .sheet(item: $headerSheet) { chosen in headerSheetContent(chosen, model) }
-        .sheet(item: $sharing) { focus in
-            // Typed before the sheet builder: the optional chains and the search inside it are
-            // more than the compiler will work through in one expression.
-            let rounds = ShareRound.rounds(of: model)
-            let title: String = app.durableTitle(of: sessionId) ?? model.title ?? String(localized: "新会话")
-            let openedAt: String? = focus.turn.flatMap { turn in rounds.first { $0.turns.contains(turn) }?.id }
-            SheetStack {
-                ConversationShareSheet(title: title, rounds: rounds, focus: openedAt)
-            }
-            .sheetNotices()
-        }
-        .alert("出错了", isPresented: Binding(get: { model.error != nil }, set: { if !$0 { model.error = nil } })) {
-            Button("好", role: .cancel) {}
-        } message: {
-            Text(model.error ?? "")
-        }
-        .environment(\.fileLinkScope, FileLinkScope(sessionId: sessionId, root: model.workingDirectory))
-        .modifier(BrowserLinkScope(sessionId: sessionId, beside: browserBeside))
-        .environment(\.sessionModel, model)
     }
 
-    /// The bar's buttons are taken off it for the time the app is out of sight. iPhone Duo open shows
-    /// the bar buttons of a split view's detail in the column at its trailing edge. Off screen, iOS
-    /// draws the app folded and open again for the app switcher, and the buttons that column had
-    /// come back faded and take no tap, until another conversation is opened. Put on the bar again
-    /// as the app comes back, they are new to the column, which shows them as they are.
     private var barButtonsAway: Bool { ThisDevice.isDuo && scenePhase == .background }
 
     // MARK: Workbench
