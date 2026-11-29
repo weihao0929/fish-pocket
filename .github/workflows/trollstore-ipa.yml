@@ -45,8 +45,8 @@ jobs:
             || { echo "project.yml: deploymentTarget 没改成" >&2; exit 1; }
           grep -A1 'deploymentTarget:' project.yml
 
-      - name: 裁掉首版不做的扩展/手表 target
-        run: python3 scripts/ci/trim_targets.py app/project.yml
+      - name: 裁掉不做的 target（分享扩展留着）
+        run: python3 scripts/ci/trim_targets.py app/project.yml --keep DshShare
 
       - name: 准备工程（ci_post_clone.sh：工具、nodejs-mobile、Python、libgit2、引擎、xcodegen）
         env:

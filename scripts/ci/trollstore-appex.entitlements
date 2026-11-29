@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  分享扩展（DshShare.appex）用这一份，和主 App 的 trollstore.entitlements 分开。
+
+  为什么不能共用：主 App 那份带 platform-application（TrollStore 免签装机的关键，
+  也是主 App 能脱离沙盒读写文件的前提）。扩展只需要写进 App Group 的收件箱，
+  不该带 platform-application。
+
+  为什么值要写死：ldid 不认 Xcode 变量，$(DSH_APP_GROUP) 会被原样写进签名，
+  然后扩展在运行时读不到任何容器。所以这里的 group 是实际值。
+  换标识（scripts/rename-identity.py）时要一起改。
+-->
+<plist version="1.0">
+<dict>
+    <key>com.apple.security.application-groups</key>
+    <array>
+        <string>group.com.weihao0929.aipocket</string>
+    </array>
+</dict>
+</plist>

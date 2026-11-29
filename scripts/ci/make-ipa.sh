@@ -52,6 +52,23 @@ done < <(find "$APP" -type f -print0)
 
 echo "内嵌签名: $signed 个 Mach-O（跳过非 Mach-O $skipped 个）"
 
+# app extension（.appex）要带自己的 entitlements：ldid 只签名不给 entitlements 时，
+# 扩展读不到 App Group 容器，分享进来的东西交不出去。所以上面那轮签完之后再签一次。
+APPEX_ENTITLEMENTS="${APPEX_ENTITLEMENTS:-$(cd "$(dirname "$0")" && pwd)/trollstore-appex.entitlements}"
+if [ -d "$APP/PlugIns" ]; then
+    [ -f "$APPEX_ENTITLEMENTS" ] || { echo "appex entitlements 不存在: $APPEX_ENTITLEMENTS" >&2; exit 1; }
+    while IFS= read -r -d '' appex; do
+        exe="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$appex/Info.plist" 2>/dev/null || true)"
+        [ -n "$exe" ] && [ -f "$appex/$exe" ] || continue
+        ldid -S"$APPEX_ENTITLEMENTS" "$appex/$exe"
+        echo "  appex 已签名: $(basename "$appex") / $exe"
+        if ldid -e "$appex/$exe" | grep -q '\$('; then
+            echo "ERROR: appex 签名里还有没展开的 Xcode 变量" >&2
+            exit 1
+        fi
+    done < <(find "$APP/PlugIns" -maxdepth 1 -name '*.appex' -type d -print0)
+fi
+
 ldid -S"$ENTITLEMENTS" "$APP/$EXECUTABLE"
 echo "主 binary 已签名（带 entitlements）"
 
