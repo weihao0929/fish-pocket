@@ -463,13 +463,13 @@ struct ConversationView: View {
             .sheetNotices()
         }
         .sheet(item: $sharing) { focus in
+            // Typed before the sheet builder: the optional chains and the search inside it are
+            // more than the compiler will work through in one expression.
             let rounds = ShareRound.rounds(of: model)
+            let title: String = app.durableTitle(of: sessionId) ?? model.title ?? String(localized: "新会话")
+            let openedAt: String? = focus.turn.flatMap { turn in rounds.first { $0.turns.contains(turn) }?.id }
             SheetStack {
-                ConversationShareSheet(
-                    title: app.durableTitle(of: sessionId) ?? model.title ?? String(localized: "新会话"),
-                    rounds: rounds,
-                    focus: focus.turn.flatMap { turn in rounds.first { $0.turns.contains(turn) }?.id }
-                )
+                ConversationShareSheet(title: title, rounds: rounds, focus: openedAt)
             }
             .sheetNotices()
         }
