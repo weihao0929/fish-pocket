@@ -23,6 +23,9 @@ struct BotCharacter: Identifiable {
     let id: String
     /// In a 100-unit box.
     let body: Path
+    /// Taken out of the body, not added to it (`Path.subtracting` is iOS 17).
+    /// A look that keeps a gap needs this: the moon's crescent, the magnet's arms.
+    var holes: [Path] = []
     let eyes: Eyes
     var patches: [Patch] = []
 
@@ -433,7 +436,17 @@ struct BotMark: View {
             context.translateBy(x: -pivot.x, y: -pivot.y)
             if ringed { context.drawLayer { Self.ring(&$0, body: character.body, fill: fill) } }
             if let outline { context.stroke(character.body, with: .color(outline), style: StrokeStyle(lineWidth: 10, lineJoin: .round)) }
-            context.fill(character.body, with: fill)
+            // Cut the gaps out of the body rather than adding another shape: `holes` is what
+            // `Path.subtracting` used to be, done by erasing from the body's own layer.
+            if character.holes.isEmpty {
+                context.fill(character.body, with: fill)
+            } else {
+                context.drawLayer { body in
+                    body.fill(character.body, with: fill)
+                    body.blendMode = .destinationOut
+                    for hole in character.holes { body.fill(hole, with: .color(.black)) }
+                }
+            }
             if !character.patches.isEmpty { context.drawLayer { Self.patches(&$0, character) } }
             Self.eyes(&context, character.eyes, pose: pose)
         }
