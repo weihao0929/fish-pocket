@@ -162,12 +162,15 @@ private struct AnimatedImageView: UIViewRepresentable {
 
         private static var plays: Bool {
             if #available(iOS 18, *) { return AccessibilitySettings.animatedImagesEnabled }
-            return UIAccessibility.isAnimatedImagesEnabled
+            // Before 17 the setting is only readable with `AXAnimatedImagesEnabled()`, which is
+            // iOS 17 itself. Nothing carries it back to 16.4, so pictures play: the safe side.
+            return true
         }
 
         private static var settingChanged: Notification.Name {
             if #available(iOS 18, *) { return AccessibilitySettings.animatedImagesEnabledDidChangeNotification }
-            return UIAccessibility.animatedImagesEnabledStatusDidChangeNotification
+            // Never posted on 16.4: there is no setting to follow there.
+            return Notification.Name("AXAnimatedImagesEnabledDidChange")
         }
     }
 }
