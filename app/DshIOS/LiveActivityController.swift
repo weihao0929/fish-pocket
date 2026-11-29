@@ -1,3 +1,4 @@
+import Combine
 import ActivityKit
 import Foundation
 import SwiftUI
@@ -78,22 +79,27 @@ final class LiveActivityController {
 
     /// Re-derive on every change of what the state reads (sessions, approvals, projections, and
     /// the last block of the session followed for its step).
+    /// Kept for as long as this writer lives: dropping it stops the follow.
+    private var observation: AnyCancellable?
+
     private func observe() {
         guard let app else { return }
         // Before the pass below, so it reads the blocks of the session followed now. The pass
         // reads the session list too: a change there comes back here to follow another.
         hold(Self.runningSessions(in: app).first?.id)
-        let held = held
         // A voice call has its own activity (`CallActivity`): the agent's waits until it ends.
-        let next = withObservationTracking { CallCenter.shared.active ? nil : Self.state(of: app, held: held) } onChange: { [weak self] in
-            // Not at once: what it reads changes with every piece of a reply as it streams, and
-            // the activity is not drawn that often. A few times a second is as fresh as it shows.
-            Task { @MainActor in
-                try? await Task.sleep(for: .milliseconds(300))
-                self?.observe()
+        // `withObservationTracking` is iOS 17. The app model is a plain `ObservableObject` now,
+        // so any change comes through `objectWillChange`; the pause is the same one as before,
+        // because what it reads changes with every piece of a reply as it streams.
+        if observation == nil {
+            observation = app.objectWillChange.sink { [weak self] in
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(300))
+                    self?.observe()
+                }
             }
         }
-        apply(next)
+        apply(CallCenter.shared.active ? nil : Self.state(of: app, held: held))
     }
 
     /// Follows the session whose step the activity shows.

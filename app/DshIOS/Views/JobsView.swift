@@ -107,6 +107,15 @@ struct JobsSheet: View {
     @State private var stopping: JobRow?
     @State private var settledOpen: Bool?
 
+    /// How far the bottom of the output is below the bottom of what is on screen. Before iOS 17
+    /// there is no scroll geometry, so this says "at the bottom" and the output is always followed.
+    private static func distanceFromBottom(_ geometry: GeometryProxy) -> CGFloat {
+        if #available(iOS 17.0, *) {
+            return -(geometry.bounds(of: .scrollView)?.maxY ?? 0)
+        }
+        return 0
+    }
+
     var body: some View {
         NavigationStack {
             TimelineView(.periodic(from: .now, by: 1)) { context in
@@ -251,7 +260,7 @@ struct JobOutputView: View {
                     Color.clear.frame(height: 1).id("bottom")
                         // iOS 17 has no scroll geometry; this marker's place in the scroll view says the same.
                         .onGeometryChange(for: OutputEnd.self) { geometry in
-                            OutputEnd(contentHeight: geometry.frame(in: .named("output")).maxY, distance: -(geometry.bounds(of: .scrollView)?.maxY ?? 0))
+                            OutputEnd(contentHeight: geometry.frame(in: .named("output")).maxY, distance: Self.distanceFromBottom(geometry))
                         } action: { new in
                             if new.contentHeight > end.contentHeight, end.distance <= OutputEnd.threshold { proxy.scrollTo("bottom", anchor: .bottom) }
                             end = new

@@ -87,7 +87,7 @@ extension View {
     func searchableCompat(text: Binding<String>,
                           isPresented: Binding<Bool>,
                           placement: SearchFieldPlacement = .automatic,
-                          prompt: Text? = nil) -> some View {
+                          prompt: LocalizedStringKey? = nil) -> some View {
         if #available(iOS 17.0, *) {
             self.searchable(text: text, isPresented: isPresented, placement: placement, prompt: prompt)
         } else {

@@ -143,7 +143,7 @@ private struct ChartView: View {
         VStack(alignment: .leading, spacing: 6) {
             if let title = options["title"]["text"].string { Text(title).font(.subheadline.bold()) }
             Chart(points) { point in
-                if kind.contains("Pie") || kind.contains("Ring") {
+                if #available(iOS 17.0, *), kind.contains("Pie") || kind.contains("Ring") {
                     SectorMark(angle: .value(point.series, point.value), innerRadius: .ratio(kind.contains("Ring") ? 0.5 : 0))
                         .foregroundStyle(by: .value("类别", point.category))
                 } else if kind.contains("Line") || kind.contains("Area") {
