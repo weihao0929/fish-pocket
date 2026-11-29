@@ -35,8 +35,9 @@ struct WidgetBackgroundPlacement {
 
 extension View {
     /// 16.4 没有容器背景的概念，铺一层底色就够了。
+    /// 注意 `containerBackground(_:for:)` 收的是 `ShapeStyle` 不是 `View`（另一条重载才收 View）。
     @ViewBuilder
-    func widgetBackgroundCompat<V: View>(_ background: V, for placement: WidgetBackgroundPlacement) -> some View {
+    func widgetBackgroundCompat<S: ShapeStyle>(_ background: S, for placement: WidgetBackgroundPlacement) -> some View {
         if #available(iOS 17.0, *) {
             self.containerBackground(background, for: .widget)
         } else {
