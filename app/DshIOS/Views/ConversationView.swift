@@ -349,15 +349,7 @@ struct ConversationView: View {
             // As the web keeps 新会话 in its sidebar, the bar keeps it one tap away: no drawer
             // first. A blank conversation is already a new one, so it only shows on a started one.
             if started && bot == nil && !barButtonsAway {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button {
-                        Haptics.tap()
-                        app.newSessionRequest = NewSessionRequest(workspaceId: app.workspace(of: sessionId)?.id)
-                    } label: {
-                        Image(systemName: "square.and.pencil")
-                    }
-                    .accessibilityLabel("新会话")
-                }
+                ToolbarItem(placement: .topBarLeading) { NewSessionButton(sessionId: sessionId) }
             }
             // A Bot's chat has the Bot's own title instead of the session's.
             if bot == nil {
@@ -2111,5 +2103,23 @@ struct AILabelledSubtitle<Lead: View>: View {
             Text(verbatim: "·").font(.caption2).foregroundStyle(Palette.secondary)
             AIContentLabel().fixedSize()
         }
+    }
+}
+
+/// 新会话 in the bar, as the web keeps it in its sidebar: no drawer first.
+private struct NewSessionButton: View {
+    let sessionId: String
+
+    @EnvironmentObject private var app: AppModel
+
+    var body: some View {
+        Button {
+            Haptics.tap()
+            let workspace: String? = app.workspace(of: sessionId)?.id
+            app.newSessionRequest = NewSessionRequest(workspaceId: workspace)
+        } label: {
+            Image(systemName: "square.and.pencil")
+        }
+        .accessibilityLabel("新会话")
     }
 }
