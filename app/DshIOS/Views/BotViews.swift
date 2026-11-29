@@ -679,7 +679,7 @@ struct BotSetupView: View {
             .readableWidth()
         }
         .safeAreaInset(edge: .bottom) { action.padding(.horizontal, 20).padding(.bottom, 12).background(Palette.background) }
-        .onChange(of: team.status) { status inf status == .ready { Haptics.success() } }
+        .onChange(of: team.status) { status in if status == .ready { Haptics.success() } }
     }
 
     @ViewBuilder

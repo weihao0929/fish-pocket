@@ -65,7 +65,7 @@ struct MiniAppsPage: View {
         .navigationTitle(Self.tabTitle)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { store.refresh() }
-        .onChange(of: scenePhase) { phase inf phase == .active { store.refresh() } }
+        .onChange(of: scenePhase) { phase in if phase == .active { store.refresh() } }
         .sheet(item: $addingToHome) { AddToHomeScreenSheet(target: $0) }
         .confirmationDialog("删除「\(deleting?.name ?? "")」？", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), titleVisibility: .visible) {
             Button("删除 Mini App", role: .destructive) {
@@ -195,7 +195,8 @@ private struct MiniAppRequestBar: View {
         // The ideas scroll past the bar's padding to the screen's edge, not into the safe area
         // beside it. Cut at the sides only.
         .mask { Rectangle().padding(.vertical, -200) }
-        .onChange(of: typing) { now in            if now && text.isEmpty { text = Self.opening } else if !now && text == Self.opening { text = "" }
+        .onChange(of: typing) { now in
+            if now && text.isEmpty { text = Self.opening } else if !now && text == Self.opening { text = "" }
         }
     }
 

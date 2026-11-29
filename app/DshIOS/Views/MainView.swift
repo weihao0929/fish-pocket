@@ -201,15 +201,18 @@ struct MainView: View {
         // Bots are doing would redraw this view, and with it the list and the conversation it builds.
         .background { HomeBadgeCounter(badges: $badges) }
         // The drawer and the Bot pages, which have no way to the store themselves.
-        .onChange(of: app.pluginStoreRequest) { token in            guard token != nil, scenePhase != .background else { return }
+        .onChange(of: app.pluginStoreRequest) { token in
+            guard token != nil, scenePhase != .background else { return }
             app.pluginStoreRequest = nil
             openPlugins()
         }
-        .onChange(of: app.webRequest) { token in            guard token != nil, scenePhase != .background else { return }
+        .onChange(of: app.webRequest) { token in
+            guard token != nil, scenePhase != .background else { return }
             app.webRequest = nil
             webOpen = true
         }
-        .onChange(of: app.botTeam.openRequest?.token) { token in            guard token != nil, let request = app.botTeam.openRequest else { return }
+        .onChange(of: app.botTeam.openRequest?.token) { token in
+            guard token != nil, let request = app.botTeam.openRequest else { return }
             app.botTeam.openRequest = nil
             sheet = nil
             storeOpen = false
@@ -223,13 +226,15 @@ struct MainView: View {
             if #available(iOS 18.0, *) { botPath = pages } else { Task { botPath = pages } }
             setDrawer(false)
         }
-        .onChange(of: app.remoteRequest) { token in            guard token != nil, scenePhase != .background else { return }
+        .onChange(of: app.remoteRequest) { token in
+            guard token != nil, scenePhase != .background else { return }
             app.remoteRequest = nil
             setDrawer(false)
             sheet = .remote
         }
         // Asked for from the sidebar, a conversation or a page inside a sheet: that sheet goes first.
-        .onChange(of: app.remoteSessionRequest) { request in            guard let request, scenePhase != .background else { return }
+        .onChange(of: app.remoteSessionRequest) { request in
+            guard let request, scenePhase != .background else { return }
             app.remoteSessionRequest = nil
             setDrawer(false)
             let wait = sheet != nil
@@ -241,16 +246,20 @@ struct MainView: View {
         }
         .sheet(item: $remoteTarget) { RemoteNewSessionSheet(target: $0).sheetNotices() }
         // Signed out of remote control (or the server ended it): its conversation has nothing to show.
-        .onChange(of: app.remote.signedIn) { signedIn in            if !signedIn, RemoteStore.sessionId(of: selection) != nil { selection = nil }
+        .onChange(of: app.remote.signedIn) { signedIn in
+            if !signedIn, RemoteStore.sessionId(of: selection) != nil { selection = nil }
         }
         // Its computer was taken off the account: the same.
-        .onChange(of: app.remote.departed) { gone in            if let id = RemoteStore.sessionId(of: selection), gone.contains(id) { selection = nil }
+        .onChange(of: app.remote.departed) { gone in
+            if let id = RemoteStore.sessionId(of: selection), gone.contains(id) { selection = nil }
         }
-        .onChange(of: app.connectorsRequest) { token in            guard token != nil, scenePhase != .background else { return }
+        .onChange(of: app.connectorsRequest) { token in
+            guard token != nil, scenePhase != .background else { return }
             app.connectorsRequest = nil
             sheet = .connectors
         }
-        .onChange(of: app.phoneControlRequest) { token in            guard token != nil, scenePhase != .background else { return }
+        .onChange(of: app.phoneControlRequest) { token in
+            guard token != nil, scenePhase != .background else { return }
             app.phoneControlRequest = nil
             sheet = .phoneControl
         }
@@ -263,17 +272,20 @@ struct MainView: View {
         }
         .onChange(of: workspaceId) { WidgetSnapshotWriter.shared.refresh() }
         .onAppear { settledWidth = sizeClass }
-        .onChange(of: sizeClass) { size in            if scenePhase == .active { settle(size) }
+        .onChange(of: sizeClass) { size in
+            if scenePhase == .active { settle(size) }
         }
         // On the tab bar the Bot pages are its Bot tab. A conversation left pushed under another
         // tab is not on screen: what finishes there meanwhile is marked unread, and the watch told.
-        .onChange(of: tab) { tab in            guard usesTabs else { return }
+        .onChange(of: tab) { tab in
+            guard usesTabs else { return }
             botOpen = tab == .bot
             app.currentSession = shownSession
         }
-        .onChange(of: botOpen) { open inf usesTabs, open { tab = .bot } }
+        .onChange(of: botOpen) { open in if usesTabs, open { tab = .bot } }
         // Back to the list on the 会话 tab: no conversation on screen any more.
-        .onChange(of: sessionsPath) { path in            guard usesTabs else { return }
+        .onChange(of: sessionsPath) { path in
+            guard usesTabs else { return }
             let top = path.last?.session
             if top != selection { selection = top }
         }
@@ -288,17 +300,20 @@ struct MainView: View {
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { windowWidth = $0 }
         .focusedSceneValue(\.windowCommands, windowCommands)
         .task(id: app.workspaces.map(\.id)) { launched() }
-        .onChange(of: place) { place in            if placeRestored, let place { UserDefaults.standard.set(place, forKey: Self.placeKey) }
+        .onChange(of: place) { place in
+            if placeRestored, let place { UserDefaults.standard.set(place, forKey: Self.placeKey) }
         }
         // Which store this copy came from: only an App Store install is asked for a rating.
         .task { await AppDistribution.refresh() }
         // The sidebar's Mini Apps row; with the tab bar the page is a row of 探索.
-        .onChange(of: app.miniAppsRequest) { token in            guard token != nil, scenePhase != .background else { return }
+        .onChange(of: app.miniAppsRequest) { token in
+            guard token != nil, scenePhase != .background else { return }
             app.miniAppsRequest = nil
             openMiniApps()
         }
         // The sidebar's 快捷指令 row (an iPad before iOS 18); elsewhere the page is under 探索.
-        .onChange(of: app.shortcutsRequest) { token in            guard token != nil, scenePhase != .background else { return }
+        .onChange(of: app.shortcutsRequest) { token in
+            guard token != nil, scenePhase != .background else { return }
             app.shortcutsRequest = nil
             sheet = .shortcuts
         }
@@ -330,7 +345,8 @@ struct MainView: View {
             }
         }
         // Windows take turns: what is read is the one in front.
-        .onChange(of: scenePhase) { phase in            if phase == .active {
+        .onChange(of: scenePhase) { phase in
+            if phase == .active {
                 // Folded or opened while away: that one counts.
                 settle(sizeClass)
                 app.currentSession = shownSession
@@ -339,9 +355,10 @@ struct MainView: View {
             if phase == .background { widthOnLeaving = windowWidth }
         }
         // Reading aloud belongs to the conversation on screen: moving to another one stops it.
-        .onChange(of: onScreen, initial: true) { session ineadAloud.shared.scope = session }
-        .onChange(of: shownBotChat, initial: true) { chat inpp.botTeam.visibleChat = chat }
-        .onChange(of: selection) { id in            app.currentSession = shownSession
+        .onChange(of: onScreen, initial: true) { session in ReadAloud.shared.scope = session }
+        .onChange(of: shownBotChat, initial: true) { chat in app.botTeam.visibleChat = chat }
+        .onChange(of: selection) { id in
+            app.currentSession = shownSession
             if usesTabs {
                 showInTabs(id)
                 return
@@ -354,10 +371,12 @@ struct MainView: View {
             }
         }
         // An archived current session leaves the main view (here, the drawer, a follow push).
-        .onChange(of: app.archived) { archived in            if let selection, archived.contains(selection) { self.selection = nil }
+        .onChange(of: app.archived) { archived in
+            if let selection, archived.contains(selection) { self.selection = nil }
         }
         // `app.open(session:)`: toasts, the subagent catalog, schedules…
-        .onChange(of: app.openRequest?.token) { token in            guard token != nil, scenePhase != .background, let id = app.openRequest?.id else { return }
+        .onChange(of: app.openRequest?.token) { token in
+            guard token != nil, scenePhase != .background, let id = app.openRequest?.id else { return }
             app.openRequest = nil
             // Asked for over a sheet (a toast there): the sheet goes, or the session opens unseen behind it.
             sheet = nil
@@ -366,7 +385,8 @@ struct MainView: View {
             if usesTabs { showInTabs(id) }
             setDrawer(false)
         }
-        .onChange(of: app.newSessionRequest?.token) { token in            guard token != nil, scenePhase != .background, let request = app.newSessionRequest else { return }
+        .onChange(of: app.newSessionRequest?.token) { token in
+            guard token != nil, scenePhase != .background, let request = app.newSessionRequest else { return }
             app.newSessionRequest = nil
             sheet = nil
             storeOpen = false
@@ -387,7 +407,8 @@ struct MainView: View {
                 newConversation(in: target, agentPreset: request.agentPreset, draft: request.draft, prompt: request.prompt)
             }
         }
-        .onChange(of: app.credentialRequest?.token) { token in            guard token != nil, scenePhase != .background, let step = app.credentialRequest?.step else { return }
+        .onChange(of: app.credentialRequest?.token) { token in
+            guard token != nil, scenePhase != .background, let step = app.credentialRequest?.step else { return }
             app.credentialRequest = nil
             Task { await openCredentials(step) }
         }
@@ -575,7 +596,7 @@ struct MainView: View {
         } message: {
             Text((recovered ?? []).map(EngineRepair.report).filter { !$0.isEmpty }.joined(separator: "\n\n"))
         }
-        .onChange(of: app.lastError) { error inf error != nil { Haptics.error() } }
+        .onChange(of: app.lastError) { error in if error != nil { Haptics.error() } }
         .alert("出错了", isPresented: Binding(get: { app.lastError != nil }, set: { if !$0 { app.lastError = nil } })) {
             Button("好", role: .cancel) {}
         } message: {
@@ -1763,7 +1784,8 @@ private struct HomeBadgeCounter: View {
     @Binding var badges: HomeBadges
 
     var body: some View {
-        Color.clear.onChange(of: HomeBadges(waiting: waitingCount, botPending: botPendingCount), initial: true) { counts in            badges = counts
+        Color.clear.onChange(of: HomeBadges(waiting: waitingCount, botPending: botPendingCount), initial: true) { counts in
+            badges = counts
         }
     }
 

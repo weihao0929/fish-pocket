@@ -448,7 +448,7 @@ struct WorkbenchBrowser: View {
                 Palette.background.onAppear { model.reviveSelected() }
             }
         }
-        .onChange(of: model.selectedId) { _ inodel.reviveSelected() }
+        .onChange(of: model.selectedId) { _ in model.reviveSelected() }
         .onDisappear {
             // The conversation was archived while its page was on screen, where it was left alone:
             // once it is put away, it goes too. After a moment, when the page has left the window.
@@ -500,7 +500,7 @@ private struct BrowserPageView: View {
         }
         .sheet(isPresented: $showingTabs) { BrowserTabsSheet(model: model) }
         .onAppear(perform: takeFocus)
-        .onChange(of: showingTabs) { showing inin if !showing { takeFocus() } }
+        .onChange(of: showingTabs) { showing in if !showing { takeFocus() } }
     }
 
     /// A blank tab the user just opened: the cursor goes to its address bar, once nothing covers it.

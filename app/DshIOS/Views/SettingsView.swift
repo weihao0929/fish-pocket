@@ -202,7 +202,8 @@ private struct SettingsList: View {
                     Label("语言", systemImage: "globe")
                 }
                 .pickerValueTint()
-                .onChange(of: languageChoice) { value in                    AppLanguage.chosen = value == "system" ? nil : value
+                .onChange(of: languageChoice) { value in
+                    AppLanguage.chosen = value == "system" ? nil : value
                     languageChanged = true
                 }
             }

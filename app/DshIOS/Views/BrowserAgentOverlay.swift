@@ -25,8 +25,9 @@ struct BrowserAgentOverlay: View {
         Color.clear
             .allowsHitTesting(false)
             .accessibilityHidden(true)
-            .onChange(of: state, initial: true) { state inodel.showEffects(state) }
-            .onChange(of: running) { now in                // The turn is over: nothing is left at the page.
+            .onChange(of: state, initial: true) { state in model.showEffects(state) }
+            .onChange(of: running) { now in
+                // The turn is over: nothing is left at the page.
                 if !now, presence.action == nil { presence.finish() }
             }
     }

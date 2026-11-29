@@ -46,7 +46,8 @@ struct PluginStoreView: View {
             guard model.readiness == .ready else { return }
             await model.market.loadIndexes(app)
         }
-        .onChange(of: manager.marketEnabled) { enabled in            if !enabled { model.marketTurnedOff() } else if model.readiness == .off { Task { await model.prepare(app) } }
+        .onChange(of: manager.marketEnabled) { enabled in
+            if !enabled { model.marketTurnedOff() } else if model.readiness == .off { Task { await model.prepare(app) } }
         }
         .followSettings()
     }
@@ -781,7 +782,7 @@ struct StoreSourcesSheet: View {
                         .keyboardType(.URL)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                        .onChange(of: draft) { _ inarket.clearSourceFailure() }
+                        .onChange(of: draft) { _ in market.clearSourceFailure() }
                     if !draft.isEmpty, let failure = failureText { Text(failure).font(.caption).foregroundStyle(Palette.removed) }
                     Button("添加") {
                         let url = draft.trimmingCharacters(in: .whitespaces)

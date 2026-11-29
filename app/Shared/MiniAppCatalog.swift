@@ -135,10 +135,6 @@ struct OpenMiniAppIntent: AppIntent {
 }
 
 /// The 我的应用 widget's settings: which apps it shows.
-///
-/// `@Parameter(title:size:)` is iOS 18, so the whole configuration is iOS 17 and newer.
-/// The widget that reads it is not built for 16.4 at all (it ships in DshLiveActivity).
-@available(iOS 17.0, *)
 struct MiniAppsWidgetIntent: WidgetConfigurationIntent {
     static var title: LocalizedStringResource = "Mini Apps"
     static var description = IntentDescription("选择小组件里放哪些 Mini App。")

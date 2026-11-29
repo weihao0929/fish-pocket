@@ -27,7 +27,8 @@ struct DshIOSApp: App {
                 .onAppear { engine.start() }
         }
         .commands { ShellCommands() }
-        .onChange(of: scenePhase) { phase in            // Shared from another app, but the link did not bring the app up: it is taken now.
+        .onChange(of: scenePhase) { phase in
+            // Shared from another app, but the link did not bring the app up: it is taken now.
             if phase == .active, let id = ShareInbox.waiting().first {
                 LinkInbox.shared.request = LinkRequest(link: .share(id))
             }
@@ -108,7 +109,8 @@ struct RootView: View {
                 follow(request)
             }
             // A widget or Shortcuts may offer an app the agent made since the list was last written.
-            .onChange(of: scenePhase) { phase in                if phase == .background { MiniAppStore.shared.refresh() }
+            .onChange(of: scenePhase) { phase in
+                if phase == .background { MiniAppStore.shared.refresh() }
             }
             // A `fishpocket://` link, or an old `dsh://` one, goes to a window that is already open. Any
             // window may also take a plain launch: unless one allows it, iPadOS opens another window on

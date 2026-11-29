@@ -186,7 +186,8 @@ struct ConversationView: View {
                 .animation(.easeOut(duration: 0.2), value: model.loaded)
             }
             // The first read in: open at the last message.
-            .onChange(of: model.loaded) { loaded in                if loaded { atBottom = true; scrollToBottom(proxy, animated: false) }
+            .onChange(of: model.loaded) { loaded in
+                if loaded { atBottom = true; scrollToBottom(proxy, animated: false) }
             }
             .environment(\.timelineScroll, TimelineScroll(scrollBox, top: timelineTop) { id in
                 Task { @MainActor in
@@ -218,7 +219,7 @@ struct ConversationView: View {
             }
             // A group round's replies are rows of the group's book (ds-bot 0.3.8), not events of this
             // session, whose own turn ends at once: follow them as a running turn is followed.
-            .onChange(of: botTimeline?.room == true ? app.botTeam.relayRowCount : 0) { _ inf atBottom { scrollToBottom(proxy) } }
+            .onChange(of: botTimeline?.room == true ? app.botTeam.relayRowCount : 0) { _ in if atBottom { scrollToBottom(proxy) } }
             .overlay(alignment: .bottomTrailing) {
                 // Animated here, not on the scroll view: its rows must not animate with the buttons.
                 ZStack {
@@ -417,17 +418,18 @@ struct ConversationView: View {
                 }
             }
         }
-        .onChange(of: workbenchOpen) { open inf open, workbenchBeside { splitSidebar.makeRoom() } }
-        .onChange(of: workbenchTab) { tab inorkbenchTab.last = tab }
+        .onChange(of: workbenchOpen) { open in if open, workbenchBeside { splitSidebar.makeRoom() } }
+        .onChange(of: workbenchTab) { tab in WorkbenchTab.last = tab }
         .focusedSceneValue(\.workbenchCommands, WorkbenchCommands(workbenchCommandsBox, available: !blank && hasTools, toggle: toggleWorkbench, open: openWorkbench))
         // The sheet leaves the background live, so the composer keeps its focus and the
         // keyboard would stay over the sheet; an answer comes first.
-        .onChange(of: presentedInteractionId(model)) { id inf id != nil { dismissKeyboard() } }
+        .onChange(of: presentedInteractionId(model)) { id in if id != nil { dismissKeyboard() } }
         // An approval or question arriving: the one alert-like tap (as the web's warning tone).
         .onChange(of: waitingInteraction(model)?.id) { old, new in
             if let new, new != old { Haptics.warning() }
         }
-        .onChange(of: pendingApprovalIds, initial: true) { ids in            if ids.isEmpty { approvalBatch = [] } else { approvalBatch.formUnion(ids) }
+        .onChange(of: pendingApprovalIds, initial: true) { ids in
+            if ids.isEmpty { approvalBatch = [] } else { approvalBatch.formUnion(ids) }
         }
         .task(id: app.questionRequests[sessionId]?.map(\.eventId)) { model.syncQuestionWaits() }
         .sheet(item: interactionBinding(model)) { sheet(for: $0, model) }
@@ -1082,12 +1084,13 @@ private struct TimelineFollow: View {
 
     var body: some View {
         Color.clear
-            .onChange(of: model.items.last?.id) { _ in                if case .user? = model.items.last { ownMessage() }
+            .onChange(of: model.items.last?.id) { _ in
+                if case .user? = model.items.last { ownMessage() }
             }
-            .onChange(of: model.composer.bubbles.last?.id) { id inf id != nil { ownMessage() } }
+            .onChange(of: model.composer.bubbles.last?.id) { id in if id != nil { ownMessage() } }
             // A message queued or steered while the agent works shows at the foot: brought into view.
             .onChange(of: queued) { old, new in if !Set(new).subtracting(old).isEmpty { ownMessage() } }
-            .onChange(of: model.running) { running inin if running { turnStarted() } }
+            .onChange(of: model.running) { running in if running { turnStarted() } }
     }
 }
 
@@ -1871,7 +1874,7 @@ struct ReasoningSheet: View {
             await translation.prepare()
         }
         .onChange(of: text) { translation?.update(text, running: model?.reasoningStreaming(id) ?? false) }
-        .onChange(of: model?.reasoningStreaming(id)) { streaming inin translation?.update(latest, running: streaming ?? false) }
+        .onChange(of: model?.reasoningStreaming(id)) { streaming in translation?.update(latest, running: streaming ?? false) }
         .onDisappear { translation?.cancel() }
     }
 }

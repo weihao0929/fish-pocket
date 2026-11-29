@@ -35,16 +35,19 @@ struct BotChatView: View {
             .sheet(isPresented: $sideChatOpen) {
                 BotSideChatSheet(botId: botId).environment(\.browserLinks, BrowserLinks(sessionId: bot.sessionId, origin: app.client.origin))
             }
-            .onChange(of: team.memoryRequest) { request in                guard request == botId else { return }
+            .onChange(of: team.memoryRequest) { request in
+                guard request == botId else { return }
                 team.memoryRequest = nil
                 detailTab = .memory
                 detailOpen = true
             }
-            .onChange(of: team.sideChatRequest) { request in                guard request == botId else { return }
+            .onChange(of: team.sideChatRequest) { request in
+                guard request == botId else { return }
                 team.sideChatRequest = nil
                 Task { try? await Task.sleep(for: .milliseconds(350)); sideChatOpen = true }
             }
-            .onChange(of: team.scheduleRequest) { request in                guard request == .bot(botId) else { return }
+            .onChange(of: team.scheduleRequest) { request in
+                guard request == .bot(botId) else { return }
                 team.scheduleRequest = nil
                 detailTab = .schedules
                 // After the tray's sheet has gone.

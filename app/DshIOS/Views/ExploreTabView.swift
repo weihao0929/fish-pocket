@@ -102,13 +102,14 @@ struct ExploreTabView: View {
             // the user is in another app.
             .task { await phoneControl.refresh() }
             .onAppear { watch = WatchPairing.current; miniApps.refresh() }
-            .onChange(of: scenePhase) { phase in                guard phase == .active else { return }
+            .onChange(of: scenePhase) { phase in
+                guard phase == .active else { return }
                 watch = WatchPairing.current
                 Task { await phoneControl.refresh() }
             }
         }
         .environment(\.systemLists, settingsLook)
-        .onChange(of: path.isEmpty) { root inf root { settingsLook = false } }
+        .onChange(of: path.isEmpty) { root in if root { settingsLook = false } }
         .inkTint()
     }
 

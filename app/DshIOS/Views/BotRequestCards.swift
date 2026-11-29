@@ -244,7 +244,7 @@ struct BotSideChatSheet: View {
                     .padding(20)
                     .modifier(LinkOpening())
                 }
-                .onChange(of: chat?["entries"].array.count) { _ inithAnimation { proxy.scrollTo("end") } }
+                .onChange(of: chat?["entries"].array.count) { _ in withAnimation { proxy.scrollTo("end") } }
             }
             .safeAreaInset(edge: .bottom) {
                 HStack(spacing: 8) {

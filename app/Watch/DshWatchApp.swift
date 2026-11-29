@@ -13,7 +13,8 @@ struct DshWatchApp: App {
                 .environmentObject(model)
                 .onAppear { model.start() }
         }
-        .onChange(of: scenePhase) { phase in            if phase == .active { model.send(.refresh) }
+        .onChange(of: scenePhase) { phase in
+            if phase == .active { model.send(.refresh) }
         }
     }
 }

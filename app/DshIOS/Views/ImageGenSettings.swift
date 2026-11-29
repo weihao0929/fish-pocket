@@ -1393,14 +1393,16 @@ struct ImageGenSubscriptionPage: View {
             guard waiting else { return }
             await model.followSignIns()
         }
-        .onChange(of: account.state) { state in            guard state == .signedIn, page != nil else { return }
+        .onChange(of: account.state) { state in
+            guard state == .signedIn, page != nil else { return }
             InAppSafari.close(page)
             page = nil
             note = .init(text: String(localized: "登录成功"), error: false)
             Haptics.success()
             Task { await model.refreshStudio() }
         }
-        .onChange(of: scenePhase) { phase in            if phase == .active { Task { await model.refreshAccounts() } }
+        .onChange(of: scenePhase) { phase in
+            if phase == .active { Task { await model.refreshAccounts() } }
         }
     }
 

@@ -370,7 +370,7 @@ private struct APIKeyField: View {
                 .accessibilityLabel(revealed ? "隐藏密钥" : "显示密钥")
             }
         }
-        .onChange(of: text) { _ inevealed = false }
+        .onChange(of: text) { _ in revealed = false }
     }
 }
 
@@ -524,7 +524,8 @@ private struct ProviderEditor: View {
                     .groupedRow()
                 }
             }
-            .onChange(of: attempts) { _ in                withAnimation { proxy.scrollTo(failedAt == .key ? Self.keyAnchor : Self.failureAnchor, anchor: .center) }
+            .onChange(of: attempts) { _ in
+                withAnimation { proxy.scrollTo(failedAt == .key ? Self.keyAnchor : Self.failureAnchor, anchor: .center) }
             }
         }
         .inkTint()

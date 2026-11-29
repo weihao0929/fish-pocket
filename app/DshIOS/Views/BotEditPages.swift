@@ -298,7 +298,8 @@ struct BotAppearanceSheet: View {
                 .navigationTitle("头像")
                 .navigationBarTitleDisplayMode(.inline)
                 .closeButton(dismiss)
-                .onChange(of: photo) { item in                    guard let item else { return }
+                .onChange(of: photo) { item in
+                    guard let item else { return }
                     Task {
                         defer { photo = nil }
                         guard let data = try? await item.loadTransferable(type: Data.self), let url = BotPicture.dataURL(from: data) else {

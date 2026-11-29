@@ -250,7 +250,7 @@ struct BotExchangeSheet: View {
                     .padding(20)
                     .modifier(LinkOpening())
                 }
-                .onChange(of: entries.count) { _ inroxy.scrollTo("end") }
+                .onChange(of: entries.count) { _ in proxy.scrollTo("end") }
             }
             .background(Palette.background)
             .navigationTitle([a?.name, b?.name].compactMap { $0 }.joined(separator: " ⇄ "))
