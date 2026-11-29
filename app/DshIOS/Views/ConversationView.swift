@@ -69,8 +69,11 @@ struct ConversationView: View {
     #endif
 
     /// A conversation that has not been started yet shows the model picker where the title goes.
-    private var showsModelPicker: Bool {
-        blank || (!model.loaded && app.sessions[sessionId]?.blank == true)
+    /// Split into steps: as one expression the compiler gives up on it.
+    private func showsModelPicker(_ model: SessionModel, blank: Bool) -> Bool {
+        if blank { return true }
+        guard !model.loaded else { return false }
+        return app.sessions[sessionId]?.blank == true
     }
 
     var body: some View {
@@ -360,7 +363,7 @@ struct ConversationView: View {
                         }
                     }
                     ToolbarItem(placement: titlePlacement) { SubagentSwitcher(sessionId: sessionId) }
-                } else if showsModelPicker {
+                } else if showsModelPicker(model, blank: blank) {
                     ToolbarItem(placement: .principal) { ModelPicker(model: model, context: context) }
                 } else {
                     ToolbarItem(placement: titlePlacement) {
