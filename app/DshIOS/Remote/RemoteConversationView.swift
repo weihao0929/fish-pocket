@@ -35,6 +35,74 @@ struct RemoteConversationView: View {
         takeoverAsk == true ? "接管这个会话？" : "交还这个会话？"
     }
 
+    /// The next stretch of `content`: a few modifiers at a time, so no one
+    /// expression is more than the compiler will type-check.
+    private func contentPart1<V: View>(_ view: V, _ model: RemoteSessionModel) -> some View {
+        view
+        .environment(\.conversationActions, ConversationActions(actionsBox, .init(
+            openChanges: { panel = .changes },
+            quote: quoteAction(model),
+            present: { item in
+                deferred.formUnion(interactions(model).map(\.id))
+                detail = item
+            }
+        )))
+        .onChange(of: presented(model)?.id) { id in if id != nil { dismissKeyboard() } }
+        .onChange(of: waiting(model)?.id) { old, new in if let new, new != old { Haptics.warning() } }
+        .onChange(of: model.optionsRequest) { _ in panel = .options }
+        // Archived from here or from another device: the main view moves on, as with a local session.
+        .onChange(of: model.meta?.archived) { archived in if archived == true { selection = nil } }
+        // Read once it is on screen, and again when a turn ends while it is.
+        .onChange(of: "\(model.meta?.unread == true)-\(scenePhase == .active)", initial: true) { _ in
+            if scenePhase == .active { app.remote.markRead(sessionId) }
+        }
+    }
+
+    /// The next stretch of `content`: a few modifiers at a time, so no one
+    /// expression is more than the compiler will type-check.
+    private func contentPart2<V: View>(_ view: V, _ model: RemoteSessionModel) -> some View {
+        view
+        .sheet(item: interactionBinding(model)) { sheet(for: $0, model) }
+        .sheet(item: $panel) { panel in
+            Group {
+                switch panel {
+                case .options: RemoteOptionsSheet(model: model)
+                case .info: RemoteInfoSheet(model: model)
+                case .changes: RemoteChangesSheet(model: model)
+                case .files: RemoteFilesSheet(deviceId: model.meta?.deviceId ?? "", root: model.cwd ?? "")
+                }
+            }
+            // These are pages to read and choose from, like 设置: the system's own lists.
+            .environment(\.systemLists, true)
+            .sheetNotices()
+        }
+        .alert(takeoverTitle, isPresented: Binding(get: { takeoverAsk != nil }, set: { if !$0 { takeoverAsk = nil } }), presenting: takeoverAsk) { enable in
+            Button(enable ? "接管" : "交还") { Task { await model.setTakeover(enable) } }
+            Button("取消", role: .cancel) {}
+        } message: { enable in
+            // Typed here: inferred inside the alert chain the compiler gives up on it.
+            let message: String = takeoverMessage(enable, model)
+            Text(message)
+        }
+        .onChange(of: model.notice) { text in
+            guard let text else { return }
+            model.notice = nil
+            app.showToast(text, tone: .warning)
+        }
+        .alert("出错了", isPresented: Binding(get: { model.error != nil }, set: { if !$0 { model.error = nil } })) {
+            Button("好", role: .cancel) {}
+        } message: {
+            Text(model.error ?? "")
+        }
+        // Files a reply, a tool or a plan names are on the computer: links and paths open them from
+        // there, in the timeline and in the sheets over it.
+        .environment(\.fileLinkScope, FileLinkScope(sessionId: sessionId, root: model.cwd, deviceId: model.meta?.deviceId ?? ""))
+    }
+
+    private func content(_ model: RemoteSessionModel) -> some View {
+        contentPart2(contentPart1(contentBody(model), model), model)
+    }
+
     var body: some View {
         Group {
             if let model {
@@ -67,7 +135,7 @@ struct RemoteConversationView: View {
     }
 
     @ViewBuilder
-    private func content(_ model: RemoteSessionModel) -> some View {
+    private func contentBody(_ model: RemoteSessionModel) -> some View {
         ScrollViewReader { proxy in
             ScrollView {
                 TimelineRows {
@@ -142,59 +210,8 @@ struct RemoteConversationView: View {
                 ToolbarItem(placement: .topBarTrailing) { moreMenu(model) }
             }
         }
-        .environment(\.conversationActions, ConversationActions(actionsBox, .init(
-            openChanges: { panel = .changes },
-            quote: quoteAction(model),
-            present: { item in
-                deferred.formUnion(interactions(model).map(\.id))
-                detail = item
-            }
-        )))
-        .onChange(of: presented(model)?.id) { id in if id != nil { dismissKeyboard() } }
-        .onChange(of: waiting(model)?.id) { old, new in if let new, new != old { Haptics.warning() } }
-        .onChange(of: model.optionsRequest) { _ in panel = .options }
-        // Archived from here or from another device: the main view moves on, as with a local session.
-        .onChange(of: model.meta?.archived) { archived in if archived == true { selection = nil } }
-        // Read once it is on screen, and again when a turn ends while it is.
-        .onChange(of: "\(model.meta?.unread == true)-\(scenePhase == .active)", initial: true) { _ in
-            if scenePhase == .active { app.remote.markRead(sessionId) }
-        }
-        .sheet(item: interactionBinding(model)) { sheet(for: $0, model) }
-        .sheet(item: $panel) { panel in
-            Group {
-                switch panel {
-                case .options: RemoteOptionsSheet(model: model)
-                case .info: RemoteInfoSheet(model: model)
-                case .changes: RemoteChangesSheet(model: model)
-                case .files: RemoteFilesSheet(deviceId: model.meta?.deviceId ?? "", root: model.cwd ?? "")
-                }
-            }
-            // These are pages to read and choose from, like 设置: the system's own lists.
-            .environment(\.systemLists, true)
-            .sheetNotices()
-        }
-        .alert(takeoverTitle, isPresented: Binding(get: { takeoverAsk != nil }, set: { if !$0 { takeoverAsk = nil } }), presenting: takeoverAsk) { enable in
-            Button(enable ? "接管" : "交还") { Task { await model.setTakeover(enable) } }
-            Button("取消", role: .cancel) {}
-        } message: { enable in
-            // Typed here: inferred inside the alert chain the compiler gives up on it.
-            let message: String = takeoverMessage(enable, model)
-            Text(message)
-        }
-        .onChange(of: model.notice) { text in
-            guard let text else { return }
-            model.notice = nil
-            app.showToast(text, tone: .warning)
-        }
-        .alert("出错了", isPresented: Binding(get: { model.error != nil }, set: { if !$0 { model.error = nil } })) {
-            Button("好", role: .cancel) {}
-        } message: {
-            Text(model.error ?? "")
-        }
-        // Files a reply, a tool or a plan names are on the computer: links and paths open them from
-        // there, in the timeline and in the sheets over it.
-        .environment(\.fileLinkScope, FileLinkScope(sessionId: sessionId, root: model.cwd, deviceId: model.meta?.deviceId ?? ""))
     }
+
 
     private func takeoverMessage(_ enable: Bool, _ model: RemoteSessionModel) -> String {
         guard enable else { return String(localized: "交还后这里只能查看，不能发消息。") }
