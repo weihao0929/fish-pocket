@@ -82,6 +82,91 @@ struct ConversationView: View {
         return app.sessions[sessionId]?.parentId
     }
 
+    /// The bar's items. Pulled out of the view chain: the whole of `.toolbar {}` is more
+    /// than the compiler will type-check in one expression.
+    @ToolbarContentBuilder
+    private func conversationToolbar(_ model: SessionModel) -> some ToolbarContent {
+        if let openDrawer = openDrawer ?? splitSidebar.toggle {
+            ToolbarItem(placement: .topBarLeading) { DrawerButton(action: openDrawer) }
+        }
+        if let bot {
+            // Beside the bar's leading buttons the bar gives an item only what it asks for:
+            // without this the name is squeezed out and only the avatar is left.
+            ToolbarItem(placement: titlePlacement) { bot.title.fixedSize(horizontal: titleBesideWorkbench, vertical: false) }
+        }
+        // As the web keeps 新会话 in its sidebar, the bar keeps it one tap away: no drawer
+        // first. A blank conversation is already a new one, so it only shows on a started one.
+        if started(model) && bot == nil && !barButtonsAway {
+            ToolbarItem(placement: .topBarLeading) { NewSessionButton(sessionId: sessionId) }
+        }
+        // A Bot's chat has the Bot's own title instead of the session's.
+        if bot == nil {
+            if let parent = parentId(forSubagentOf: model) {
+                if !barButtonsAway {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button { app.open(session: parent) } label: { Image(systemName: "chevron.backward") }
+                            .accessibilityLabel("返回父会话")
+                    }
+                }
+                ToolbarItem(placement: titlePlacement) { SubagentSwitcher(sessionId: sessionId) }
+            } else if showsModelPicker(model, blank: isBlank(model)) {
+                ToolbarItem(placement: .principal) { ModelPicker(model: model, context: context) }
+            } else {
+                ToolbarItem(placement: titlePlacement) {
+                    SessionTitleMenu(
+                        // 新会话 sits beside the drawer button on every started conversation,
+                        // so on a phone the title always makes room for it.
+                        sessionId: sessionId, streamTitle: model.title, catalog: presets, crowded: true,
+                        shareImage: { sharing = ShareFocus(turn: nil) },
+                        chooseVoice: { headerSheet = .voice }
+                    ) { headerSheet = .logExport }
+                }
+            }
+        }
+        if !isBlank(model) && !barButtonsAway {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                // A Bot runs no subagents of DSH's, its scheduled tasks are on its own page, and
+                // its background jobs float over the chat's foot.
+                if bot == nil { SessionHeaderActions(sessionId: sessionId) { headerSheet = $0 } }
+                if let menu = bot?.menu {
+                    menu(model, hasTools ? BotChatTools(toggleWorkbench: toggleWorkbench, openBrowser: openBrowser) : nil)
+                }
+                // A Bot's chat keeps its bar to the title and its menu: the workbench is in the menu.
+                if bot == nil {
+                    Button(action: toggleWorkbench) { Image(systemName: "apple.terminal") }
+                        .accessibilityLabel("工作台")
+                }
+            }
+        }
+    }
+
+    /// Everything the timeline's cards can ask the page to do.
+    private func conversationActions(_ model: SessionModel) -> ConversationActions {
+        ConversationActions(actionsBox, .init(
+            openChanges: { openWorkbench(.changes) },
+            openBrowser: openBrowser,
+            regenerate: { text in Task { await model.send(text: text) } },
+            shareImage: { turn in sharing = ShareFocus(turn: turn) },
+            fork: { turn in
+                Task { await app.fork(session: sessionId, atSeq: model.forkBoundary(turn: turn), from: .turn) }
+            },
+            quote: quoteAction(model),
+            revealQuestion: { deferred.remove("q-\($0)") },
+            present: { item in
+                // The timeline stays usable behind an approval: what is waiting steps aside, one tap away.
+                deferred.formUnion(interactions(model).map(\.id))
+                detail = item
+            }
+        ))
+    }
+    /// A conversation that has been started: it has a title of its own to keep.
+    private func started(_ model: SessionModel) -> Bool {
+        guard !isBlank(model) else { return false }
+        guard model.subagentAddress == nil else { return false }
+        guard !model.loaded else { return true }
+        return app.sessions[sessionId]?.blank != true
+    }
+
     var body: some View {
         Group {
             if let model {
@@ -337,76 +422,8 @@ struct ConversationView: View {
         // Stated, not left to the default: the workbench's files and changes hide the bar of
         // their own stacks, and without this closing the sheet takes this bar along.
         .toolbar(.visible, for: .navigationBar)
-        .toolbar {
-            if let openDrawer = openDrawer ?? splitSidebar.toggle {
-                ToolbarItem(placement: .topBarLeading) { DrawerButton(action: openDrawer) }
-            }
-            if let bot {
-                // Beside the bar's leading buttons the bar gives an item only what it asks for:
-                // without this the name is squeezed out and only the avatar is left.
-                ToolbarItem(placement: titlePlacement) { bot.title.fixedSize(horizontal: titleBesideWorkbench, vertical: false) }
-            }
-            // As the web keeps 新会话 in its sidebar, the bar keeps it one tap away: no drawer
-            // first. A blank conversation is already a new one, so it only shows on a started one.
-            if started && bot == nil && !barButtonsAway {
-                ToolbarItem(placement: .topBarLeading) { NewSessionButton(sessionId: sessionId) }
-            }
-            // A Bot's chat has the Bot's own title instead of the session's.
-            if bot == nil {
-                if let parent = parentId(forSubagentOf: model) {
-                    if !barButtonsAway {
-                        ToolbarItem(placement: .topBarLeading) {
-                            Button { app.open(session: parent) } label: { Image(systemName: "chevron.backward") }
-                                .accessibilityLabel("返回父会话")
-                        }
-                    }
-                    ToolbarItem(placement: titlePlacement) { SubagentSwitcher(sessionId: sessionId) }
-                } else if showsModelPicker(model, blank: blank) {
-                    ToolbarItem(placement: .principal) { ModelPicker(model: model, context: context) }
-                } else {
-                    ToolbarItem(placement: titlePlacement) {
-                        SessionTitleMenu(
-                            // 新会话 sits beside the drawer button on every started conversation,
-                            // so on a phone the title always makes room for it.
-                            sessionId: sessionId, streamTitle: model.title, catalog: presets, crowded: true,
-                            shareImage: { sharing = ShareFocus(turn: nil) },
-                            chooseVoice: { headerSheet = .voice }
-                        ) { headerSheet = .logExport }
-                    }
-                }
-            }
-            if !blank && !barButtonsAway {
-                ToolbarItemGroup(placement: .topBarTrailing) {
-                    // A Bot runs no subagents of DSH's, its scheduled tasks are on its own page, and
-                    // its background jobs float over the chat's foot.
-                    if bot == nil { SessionHeaderActions(sessionId: sessionId) { headerSheet = $0 } }
-                    if let menu = bot?.menu {
-                        menu(model, hasTools ? BotChatTools(toggleWorkbench: toggleWorkbench, openBrowser: openBrowser) : nil)
-                    }
-                    // A Bot's chat keeps its bar to the title and its menu: the workbench is in the menu.
-                    if bot == nil {
-                        Button(action: toggleWorkbench) { Image(systemName: "apple.terminal") }
-                            .accessibilityLabel("工作台")
-                    }
-                }
-            }
-        }
-        .environment(\.conversationActions, ConversationActions(actionsBox, .init(
-            openChanges: { openWorkbench(.changes) },
-            openBrowser: openBrowser,
-            regenerate: { text in Task { await model.send(text: text) } },
-            shareImage: { turn in sharing = ShareFocus(turn: turn) },
-            fork: { turn in
-                Task { await app.fork(session: sessionId, atSeq: model.forkBoundary(turn: turn), from: .turn) }
-            },
-            quote: quoteAction(model),
-            revealQuestion: { deferred.remove("q-\($0)") },
-            present: { item in
-                // The timeline stays usable behind an approval: what is waiting steps aside, one tap away.
-                deferred.formUnion(interactions(model).map(\.id))
-                detail = item
-            }
-        )))
+        .toolbar { conversationToolbar(model) }
+        .environment(\.conversationActions, conversationActions(model))
         // Over the conversation on a phone, beside it where there is room.
         .sheet(isPresented: workbenchShown(!workbenchBeside)) {
             WorkbenchView(model: model, tab: $workbenchTab) { workbenchOpen = false }
