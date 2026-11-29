@@ -265,7 +265,12 @@ struct MainView: View {
         }
         .fullScreenCover(isPresented: $webOpen) { WebFallbackView() }
         // The Live Activity and the widgets; a cold launch keeps the link until this view is up.
-        .onChange(of: link?.token, initial: true) { _ in
+        .onAppear {
+            guard let request = link else { return }
+            link = nil
+            Task { await follow(request.link) }
+        }
+        .onChange(of: link?.token) { _ in
             guard let request = link else { return }
             link = nil
             Task { await follow(request.link) }
@@ -355,8 +360,12 @@ struct MainView: View {
             if phase == .background { widthOnLeaving = windowWidth }
         }
         // Reading aloud belongs to the conversation on screen: moving to another one stops it.
-        .onChange(of: onScreen, initial: true) { session in ReadAloud.shared.scope = session }
-        .onChange(of: shownBotChat, initial: true) { chat in app.botTeam.visibleChat = chat }
+        .onAppear {
+            ReadAloud.shared.scope = onScreen
+            app.botTeam.visibleChat = shownBotChat
+        }
+        .onChange(of: onScreen) { session in ReadAloud.shared.scope = session }
+        .onChange(of: shownBotChat) { chat in app.botTeam.visibleChat = chat }
         .onChange(of: selection) { id in
             app.currentSession = shownSession
             if usesTabs {
@@ -1784,9 +1793,11 @@ private struct HomeBadgeCounter: View {
     @Binding var badges: HomeBadges
 
     var body: some View {
-        Color.clear.onChange(of: HomeBadges(waiting: waitingCount, botPending: botPendingCount), initial: true) { counts in
-            badges = counts
-        }
+        Color.clear
+            .onAppear { badges = HomeBadges(waiting: waitingCount, botPending: botPendingCount) }
+            .onChange(of: HomeBadges(waiting: waitingCount, botPending: botPendingCount)) { counts in
+                badges = counts
+            }
     }
 
     /// What the 会话 tab's list shows waiting on the user: this phone's conversations and those on

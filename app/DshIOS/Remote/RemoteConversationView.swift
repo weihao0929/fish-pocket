@@ -53,7 +53,9 @@ struct RemoteConversationView: View {
         // Archived from here or from another device: the main view moves on, as with a local session.
         .onChange(of: model.meta?.archived) { archived in if archived == true { selection = nil } }
         // Read once it is on screen, and again when a turn ends while it is.
-        .onChange(of: "\(model.meta?.unread == true)-\(scenePhase == .active)", initial: true) { _ in
+        // `initial:` is iOS 17: the same read on appearing, then on every change.
+        .onAppear { if scenePhase == .active { app.remote.markRead(sessionId) } }
+        .onChange(of: "\(model.meta?.unread == true)-\(scenePhase == .active)") { _ in
             if scenePhase == .active { app.remote.markRead(sessionId) }
         }
     }

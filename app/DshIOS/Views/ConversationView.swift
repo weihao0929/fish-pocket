@@ -223,7 +223,11 @@ struct ConversationView: View {
         .onChange(of: waitingInteraction(model)?.id) { old, new in
             if let new, new != old { Haptics.warning() }
         }
-        .onChange(of: pendingApprovalIds, initial: true) { ids in
+        // `initial:` is iOS 17: once on appearing, then on every change.
+        .onAppear {
+            if pendingApprovalIds.isEmpty { approvalBatch = [] } else { approvalBatch.formUnion(pendingApprovalIds) }
+        }
+        .onChange(of: pendingApprovalIds) { ids in
             if ids.isEmpty { approvalBatch = [] } else { approvalBatch.formUnion(ids) }
         }
         .task(id: app.questionRequests[sessionId]?.map(\.eventId)) { model.syncQuestionWaits() }

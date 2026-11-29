@@ -30,7 +30,13 @@ struct MarkupCanvas: View {
                     }
                 }
                 .frame(width: proxy.size.width, height: proxy.size.height)
-                .onChange(of: proxy.size, initial: true) { space in
+                .onAppear {
+                    // A page sliding away collapses its container: those layouts keep the paper as it was.
+                    let space = proxy.size
+                    guard result == nil, space.width > 100, space.height > 100 else { return }
+                    paper = paperSize(in: space)
+                }
+                .onChange(of: proxy.size) { space in
                     // A page sliding away collapses its container: those layouts keep the paper as it was.
                     guard result == nil, space.width > 100, space.height > 100 else { return }
                     paper = paperSize(in: space)
