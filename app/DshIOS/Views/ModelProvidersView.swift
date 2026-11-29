@@ -147,6 +147,7 @@ struct ModelProvidersPage: View {
     @State private var deleteTarget: ProviderRow?
     @State private var deleting = false
     @State private var adding = false
+    @State private var addingCustom = false
     @State private var defaultModel: String?
 
     var body: some View {
@@ -179,6 +180,18 @@ struct ModelProvidersPage: View {
                     Text("填入提供商的 API 密钥即可使用其模型。")
                 }
                 .groupedRow()
+                // 用第三方接口（中转站、自部署）比从目录里选更常见，单独给一个入口。
+                if app.settings.namespace("llm-pi-ai") != nil {
+                    Section {
+                        Button { addingCustom = true } label: {
+                            Label("添加第三方 API", systemImage: "link").foregroundStyle(Palette.ink)
+                        }
+                        .disabled(!app.settings.writable)
+                    } footer: {
+                        Text("中转站、自部署服务等兼容 OpenAI、Anthropic 或 Gemini 协议的接口：填地址和密钥，再选模型。")
+                    }
+                    .groupedRow()
+                }
                 Section {
                     Button { adding = true } label: {
                         Label("添加模型提供商", systemImage: "plus").foregroundStyle(Palette.ink)
@@ -192,6 +205,7 @@ struct ModelProvidersPage: View {
         .navigationTitle("模型")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $adding) { AddProviderSheet(model: model) }
+        .sheet(isPresented: $addingCustom) { customSheet }
         .task(id: app.settingsRevision) {
             await model.load(app)
             await loadDefaultModel()
@@ -204,6 +218,29 @@ struct ModelProvidersPage: View {
             Text(target.managedCredential != nil
                  ? "删除 \(target.targetLabel) 会移除其配置和存储的 API 密钥。"
                  : "删除 \(target.targetLabel) 会移除其配置。")
+        }
+    }
+
+    /// 「添加第三方 API」的弹窗：直接把自定义表单推出来，不用先进列表再点一次。
+    @ViewBuilder
+    private var customSheet: some View {
+        if let piAi = app.settings.namespace("llm-pi-ai") {
+            NavigationStack {
+                CustomProviderForm(
+                    model: model,
+                    namespace: piAi,
+                    protocols: app.settings.graph("llm-pi-ai").map(protocolChoices) ?? [],
+                    reasoningLevels: app.settings.graph("llm-pi-ai").map(reasoningLevelChoices) ?? [],
+                    onAdded: { addingCustom = false }
+                )
+                .navigationTitle("第三方 API")
+                .navigationBarTitleDisplayMode(.inline)
+                .keyboardDoneButton()
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) { Button("取消") { addingCustom = false } }
+                }
+            }
+            .inkTint()
         }
     }
 
@@ -510,6 +547,7 @@ private struct ProviderEditor: View {
                 } else {
                     if failedAt == .settings { failureSection }
                     if !keylessNativeAuth { keySection }
+                    addressSection
                     if !adding {
                         catalogSection(autoFetch: false)
                         modelProblemSection
@@ -650,6 +688,30 @@ private struct ProviderEditor: View {
         .groupedRow()
     }
 
+    /// 服务地址一直在页面上：换第三方接口是常事，藏在「高级」里等于没有。
+    private var addressSection: some View {
+        Section {
+            DraftTextField(title: "服务地址", placeholder: baseURLPlaceholder, text: textBinding("baseURL"), keyboard: .URL)
+                .disabled(disabled)
+        } header: {
+            Text("服务地址")
+        } footer: {
+            Text(addressFooter)
+        }
+        .groupedRow()
+    }
+
+    private var addressFooter: String {
+        switch layout {
+        case .deepseek:
+            return String(localized: "留空就用 DeepSeek 官方地址。填中转站或自建服务时，它需要兼容 Anthropic Messages 协议；OpenAI 兼容的第三方接口请用模型页的「添加第三方 API」。")
+        case .piAi:
+            return String(localized: "留空用提供商目录里的默认地址。中转站、自部署服务填它自己的地址。")
+        case .unknown:
+            return ""
+        }
+    }
+
     // MARK: Customized
 
     private func setField(_ key: String, _ text: String) {
@@ -673,7 +735,6 @@ private struct ProviderEditor: View {
                 if ownsIdentity {
                     DraftTextField(title: "显示名称", placeholder: row.provider, text: textBinding("displayName")).disabled(disabled)
                 }
-                DraftTextField(title: "API 地址", placeholder: baseURLPlaceholder, text: textBinding("baseURL"), keyboard: .URL).disabled(disabled)
                 if ownsIdentity {
                     let current = api
                     Picker("API 协议", selection: Binding(get: { current ?? "" }, set: { setField("api", $0) })) {
@@ -683,7 +744,7 @@ private struct ProviderEditor: View {
                     .disabled(disabled)
                 }
             } footer: {
-                if layout == .deepseek { Text("需兼容 Anthropic Messages 协议。") }
+                if layout == .deepseek { Text("服务地址在主页面改，这里只留协议相关的东西。") }
             }
             .groupedRow()
             retrySection
@@ -1674,6 +1735,24 @@ private struct AddProviderSheet: View {
     var body: some View {
         NavigationStack {
             List {
+                // 用第三方接口的人比用目录里那几个的多，所以放最上面。
+                if let piAi {
+                    Section {
+                        NavigationLink {
+                            CustomProviderForm(model: model, namespace: piAi, protocols: protocols, reasoningLevels: app.settings.graph("llm-pi-ai").map(reasoningLevelChoices) ?? [], onAdded: { dismiss() })
+                                .navigationTitle("自定义 API")
+                                .navigationBarTitleDisplayMode(.inline)
+                                .keyboardDoneButton()
+                        } label: {
+                            Label("自定义 API", systemImage: "link")
+                        }
+                    } header: {
+                        Text("第三方接口")
+                    } footer: {
+                        Text("中转站、自部署服务等兼容 OpenAI、Anthropic 或 Gemini 协议的接口。填地址和密钥，下一步选模型。")
+                    }
+                    .groupedRow()
+                }
                 if let addable {
                     Section("选择提供商") {
                         if addable.isEmpty {
@@ -1686,19 +1765,6 @@ private struct AddProviderSheet: View {
                                 }
                             }
                         }
-                    }
-                    .groupedRow()
-                }
-                if let piAi {
-                    Section {
-                        NavigationLink("自定义 API") {
-                            CustomProviderForm(model: model, namespace: piAi, protocols: protocols, reasoningLevels: app.settings.graph("llm-pi-ai").map(reasoningLevelChoices) ?? [], onAdded: { dismiss() })
-                                .navigationTitle("自定义 API")
-                                .navigationBarTitleDisplayMode(.inline)
-                                .keyboardDoneButton()
-                        }
-                    } footer: {
-                        Text("中转站、自部署服务等兼容 OpenAI、Anthropic 或 Gemini 协议的接口。")
                     }
                     .groupedRow()
                 }
