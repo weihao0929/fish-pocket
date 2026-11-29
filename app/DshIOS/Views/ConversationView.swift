@@ -215,7 +215,7 @@ struct ConversationView: View {
         }
         .onChange(of: workbenchOpen) { open in if open, workbenchBeside { splitSidebar.makeRoom() } }
         .onChange(of: workbenchTab) { tab in WorkbenchTab.last = tab }
-        .focusedSceneValue(\.workbenchCommands, WorkbenchCommands(workbenchCommandsBox, available: !blank && hasTools, toggle: toggleWorkbench, open: openWorkbench))
+        .focusedSceneValue(\.workbenchCommands, WorkbenchCommands(workbenchCommandsBox, available: !isBlank(model) && hasTools, toggle: toggleWorkbench, open: openWorkbench))
         // The sheet leaves the background live, so the composer keeps its focus and the
         // keyboard would stay over the sheet; an answer comes first.
         .onChange(of: presentedInteractionId(model)) { id in if id != nil { dismissKeyboard() } }
