@@ -99,10 +99,10 @@ struct DirectoryView: View {
             if loading {
                 ProgressView()
             } else if entries.isEmpty && error == nil {
-                ContentUnavailableView("空文件夹", systemImage: "folder")
+                ContentUnavailableCompat("空文件夹", systemImage: "folder")
             } else if shown.isEmpty && error == nil {
                 // Every entry here is a hidden one.
-                ContentUnavailableView("隐藏项未显示", systemImage: "eye.slash")
+                ContentUnavailableCompat("隐藏项未显示", systemImage: "eye.slash")
             }
         }
         .navigationTitle(title)
@@ -601,7 +601,7 @@ struct FileContentView: View {
     }
 
     private func failed(_ failure: FileFailure) -> some View {
-        ContentUnavailableView {
+        ContentUnavailableCompat {
             Label("无法打开文件", systemImage: "doc.questionmark")
         } description: {
             Text(failure.message)
@@ -971,7 +971,7 @@ struct ZoomableImage: View {
             if let image {
                 ZoomingImageView(image: image).ignoresSafeArea(edges: .bottom)
             } else if failed {
-                ContentUnavailableView("无法显示这张图片", systemImage: "photo")
+                ContentUnavailableCompat("无法显示这张图片", systemImage: "photo")
             } else {
                 ProgressView()
             }
@@ -1091,12 +1091,12 @@ struct PDFPreview: View {
         Group {
             if let document {
                 if document.isLocked {
-                    ContentUnavailableView("此 PDF 需要密码，暂不支持预览", systemImage: "lock.doc")
+                    ContentUnavailableCompat("此 PDF 需要密码，暂不支持预览", systemImage: "lock.doc")
                 } else {
                     PDFKitView(document: document).ignoresSafeArea(edges: .bottom)
                 }
             } else if failed {
-                ContentUnavailableView("无法显示 PDF", systemImage: "doc.richtext")
+                ContentUnavailableCompat("无法显示 PDF", systemImage: "doc.richtext")
             } else {
                 ProgressView()
             }

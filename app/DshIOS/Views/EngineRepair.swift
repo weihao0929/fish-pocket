@@ -240,7 +240,7 @@ private struct SettingsFileEditor: View {
     var body: some View {
         Group {
             if unreadable {
-                ContentUnavailableView("不能在这里编辑", systemImage: "doc.questionmark", description: Text("这个文件不是文本。"))
+                ContentUnavailableCompat("不能在这里编辑", systemImage: "doc.questionmark", description: Text("这个文件不是文本。"))
             } else {
                 TextEditor(text: $text)
                     .font(.footnote.monospaced())

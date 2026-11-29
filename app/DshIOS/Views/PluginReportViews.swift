@@ -223,7 +223,7 @@ struct PluginReportsPage: View {
         NavigationStack {
             Group {
                 if reports.receipts.isEmpty {
-                    ContentUnavailableView {
+                    ContentUnavailableCompat {
                         Label("还没有举报", systemImage: "flag")
                     } description: {
                         Text("在插件详情页底部可以举报有问题的插件。")

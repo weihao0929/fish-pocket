@@ -129,7 +129,7 @@ private struct RemoteScanSheet: View {
                 if let code {
                     waiting(code)
                 } else if cameraDenied {
-                    ContentUnavailableView {
+                    ContentUnavailableCompat {
                         Label("需要相机权限", systemImage: "camera")
                     } description: {
                         Text("扫描电脑上的登录二维码要用到相机。")

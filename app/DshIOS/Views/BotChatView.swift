@@ -59,7 +59,7 @@ struct BotChatView: View {
             // The app opened on this chat (the page it was last on) before the team answered.
             ConversationLoading().background(Palette.background)
         } else {
-            ContentUnavailableView("这个 Bot 已不在团队里", systemImage: "person.slash")
+            ContentUnavailableCompat("这个 Bot 已不在团队里", systemImage: "person.slash")
         }
     }
 }

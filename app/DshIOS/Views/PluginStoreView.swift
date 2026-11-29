@@ -132,7 +132,7 @@ private struct StoreDiscoverPage: View {
                     .font(.footnote)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             case .unavailable:
-                ContentUnavailableView("无法管理插件", systemImage: "puzzlepiece.extension", description: Text("当前无法安装或启停插件。"))
+                ContentUnavailableCompat("无法管理插件", systemImage: "puzzlepiece.extension", description: Text("当前无法安装或启停插件。"))
             case .off:
                 noMarket
             case .ready:
@@ -170,7 +170,7 @@ private struct StoreDiscoverPage: View {
 
     /// No market is built in: browsing starts from a source the user turns on.
     private var noMarket: some View {
-        ContentUnavailableView {
+        ContentUnavailableCompat {
             Label("没有启用插件市场", systemImage: "storefront")
         } description: {
             Text("Fish Pocket 不提供插件市场。你可以自行启用第三方索引源浏览插件，也可以从 npm、Git 仓库直接安装。")
@@ -182,7 +182,7 @@ private struct StoreDiscoverPage: View {
     }
 
     private func failure(_ reason: String? = nil, _ retry: @escaping () async -> Void) -> some View {
-        ContentUnavailableView {
+        ContentUnavailableCompat {
             Text("无法读取插件市场").font(.title3.weight(.semibold))
         } description: {
             if let reason {

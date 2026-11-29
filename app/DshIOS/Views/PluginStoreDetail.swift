@@ -378,9 +378,9 @@ private struct StoreReadmePage: View {
                     MarkdownView(text: markdown).padding(20).readableWidth()
                 }
             } else if missing {
-                ContentUnavailableView("没有说明文档", systemImage: "doc.text")
+                ContentUnavailableCompat("没有说明文档", systemImage: "doc.text")
             } else if failed {
-                ContentUnavailableView {
+                ContentUnavailableCompat {
                     Label("无法读取说明文档", systemImage: "exclamationmark.triangle")
                 } actions: {
                     Button("重试") { Task { await load() } }.buttonStyle(.capsule(.outline, height: 44, fill: false))

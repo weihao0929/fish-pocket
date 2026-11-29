@@ -151,13 +151,13 @@ struct SchedulesView: View {
         if !catalog.settled && catalog.status != .error {
             ProgressView()
         } else if catalog.status == .error && catalog.records.isEmpty {
-            ContentUnavailableView {
+            ContentUnavailableCompat {
                 Label("无法加载任务", systemImage: "exclamationmark.triangle")
             } actions: {
                 Button("重试") { Task { await catalog.load(app.client) } }
             }
         } else if shown.isEmpty {
-            ContentUnavailableView {
+            ContentUnavailableCompat {
                 Label(emptyTitle, systemImage: "clock")
             } description: {
                 if scoped.isEmpty { Text("在对话里让 DSH 安排，例如「每天早上 9 点总结提交」。") }
@@ -302,7 +302,7 @@ struct ScheduleDetailView: View {
                 }
                 .pageBackground()
             } else if catalog.settled {
-                ContentUnavailableView("任务已不可用，可能已被删除", systemImage: "clock")
+                ContentUnavailableCompat("任务已不可用，可能已被删除", systemImage: "clock")
             } else {
                 ProgressView()
             }
@@ -675,13 +675,13 @@ private struct DeliveryHistoryView: View {
                 if loading {
                     ProgressView()
                 } else if let failure {
-                    ContentUnavailableView {
+                    ContentUnavailableCompat {
                         Label(failure.text, systemImage: "exclamationmark.triangle")
                     } actions: {
                         Button(failure.cursor ? "刷新" : "重试") { Task { await load(failure.before) } }
                     }
                 } else {
-                    ContentUnavailableView("暂无任务运行记录", systemImage: "clock")
+                    ContentUnavailableCompat("暂无任务运行记录", systemImage: "clock")
                 }
             }
         }

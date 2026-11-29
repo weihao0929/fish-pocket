@@ -131,7 +131,7 @@ struct RemoteFileView: View {
     var body: some View {
         Group {
             if let failure {
-                ContentUnavailableView {
+                ContentUnavailableCompat {
                     Label("无法打开文件", systemImage: "doc.questionmark")
                 } description: {
                     Text(failure)

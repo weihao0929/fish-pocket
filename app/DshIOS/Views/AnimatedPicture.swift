@@ -162,12 +162,12 @@ private struct AnimatedImageView: UIViewRepresentable {
 
         private static var plays: Bool {
             if #available(iOS 18, *) { return AccessibilitySettings.animatedImagesEnabled }
-            return AXAnimatedImagesEnabled()
+            return UIAccessibility.isAnimatedImagesEnabled
         }
 
         private static var settingChanged: Notification.Name {
             if #available(iOS 18, *) { return AccessibilitySettings.animatedImagesEnabledDidChangeNotification }
-            return .AXAnimatedImagesEnabledDidChange
+            return UIAccessibility.animatedImagesEnabledStatusDidChangeNotification
         }
     }
 }

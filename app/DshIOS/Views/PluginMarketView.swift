@@ -290,7 +290,7 @@ struct PluginMarketPage: View {
         Group {
             if let indexes = model.indexes {
                 if indexes.isEmpty {
-                    ContentUnavailableView {
+                    ContentUnavailableCompat {
                         Label("还没有插件市场", systemImage: "storefront")
                     } description: {
                         Text("添加一个插件市场索引，即可在这里浏览和安装其中的插件")
@@ -301,7 +301,7 @@ struct PluginMarketPage: View {
                     browser(indexes)
                 }
             } else if model.indexesFailed {
-                ContentUnavailableView {
+                ContentUnavailableCompat {
                     Label("无法读取索引源", systemImage: "exclamationmark.triangle")
                 } actions: {
                     Button("重试") { Task { await model.loadIndexes(app) } }
@@ -312,7 +312,10 @@ struct PluginMarketPage: View {
         }
         .sheet(isPresented: $managing) { MarketSourcesSheet(model: model) }
         .sheet(item: $choice) { MarketInstallConfirm(choice: $0) }
-        .navigationDestination(item: $route) { PluginDetailView(name: $0.name) }
+                .navigationDestination(isPresented: Binding(get: { route != nil },
+                                                   set: { if !$0 { route = nil } })) {
+            if let route { PluginDetailView(name: route.name) }
+        }
         .task(id: app.revision("plugin-market/changed")) { await model.loadIndexes(app) }
         .task(id: app.revision("plugin-manager/changed")) { if model.result != nil { await model.reload(app, limit: max(model.entries.count, 50)) } }
         // Keystrokes settle for 250 ms before a read.
@@ -645,7 +648,10 @@ private struct MarketEntryDetail: View {
         .groupedList()
         .navigationTitle(marketTitle(entry))
         .navigationBarTitleDisplayMode(.inline)
-        .navigationDestination(item: $route) { PluginDetailView(name: $0.name) }
+                .navigationDestination(isPresented: Binding(get: { route != nil },
+                                                   set: { if !$0 { route = nil } })) {
+            if let route { PluginDetailView(name: route.name) }
+        }
     }
 
     @ViewBuilder

@@ -168,7 +168,7 @@ struct RemoteChangesSheet: View {
         NavigationStack {
             Group {
                 if changes.isEmpty {
-                    ContentUnavailableView("还没有改动", systemImage: "doc.text.magnifyingglass", description: Text("智能体改过的文件会显示在这里。"))
+                    ContentUnavailableCompat("还没有改动", systemImage: "doc.text.magnifyingglass", description: Text("智能体改过的文件会显示在这里。"))
                 } else {
                     List {
                         Section {
@@ -281,12 +281,12 @@ private struct RemoteDirectoryPage: View {
         .overlay {
             if let entries {
                 if entries.isEmpty {
-                    ContentUnavailableView("空文件夹", systemImage: "folder")
+                    ContentUnavailableCompat("空文件夹", systemImage: "folder")
                 } else if shown.isEmpty {
-                    ContentUnavailableView.search(text: query)
+                    ContentUnavailableCompat.search(text: query)
                 }
             } else if let failure {
-                ContentUnavailableView {
+                ContentUnavailableCompat {
                     Label("读不到这个文件夹", systemImage: "exclamationmark.triangle")
                 } description: {
                     Text(failure)

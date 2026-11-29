@@ -112,7 +112,7 @@ private enum Draw {
     }
 
     static func join(_ first: Path, _ others: Path...) -> Path {
-        others.reduce(first) { $0.union($1) }
+        others.reduce(into: first) { $0.addPath($1) }
     }
 
     static func turned(_ path: Path, by degrees: Double, about pivot: (Double, Double)) -> Path {
@@ -354,6 +354,8 @@ struct BotMark: View {
     var ringed = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var act: Act?
+    /// What `mood` was at the last pass: `onChange` hands over only the new value before iOS 17.
+    @State private var shownMood: BotMood = .idle
 
     /// A move played once, over whatever the mood does: a happy hop as a run ends, two hops as
     /// a question arrives, a spin when poked.
@@ -380,9 +382,15 @@ struct BotMark: View {
         .frame(width: size * 1.5, height: size * 1.5)
         .frame(width: size, height: size)
         .allowsHitTesting(false)
-        .onAppear { if mood == .alert { act = Act(kind: .hops) } }
-        .onChange(of: mood) { old, new in turned(from: old, to: new) }
-        .onChange(of: poke) { act = Act(kind: .poke) }
+        .onAppear {
+            shownMood = mood
+            if mood == .alert { act = Act(kind: .hops) }
+        }
+        .onChange(of: mood) { now in
+            turned(from: shownMood, to: now)
+            shownMood = now
+        }
+        .onChange(of: poke) { _ in act = Act(kind: .poke) }
         .task(id: act) { await finishAct() }
     }
 
@@ -509,7 +517,7 @@ struct BotPictureMotion: ViewModifier {
                 .offset(y: stance.dy * size / 100)
         }
         .onAppear { if mood == .alert { hopsFrom = .now } }
-        .onChange(of: mood) { hopsFrom = mood == .alert ? .now : nil }
+        .onChange(of: mood) { _ in hopsFrom = mood == .alert ? .now : nil }
         .task(id: hopsFrom) {
             guard hopsFrom != nil else { return }
             try? await Task.sleep(for: .seconds(1.1))
