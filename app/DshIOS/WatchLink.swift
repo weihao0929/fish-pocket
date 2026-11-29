@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 import SwiftUI
 import WatchConnectivity
@@ -63,12 +64,18 @@ final class WatchLink: NSObject {
     }
 
     /// Re-derive on every change of what the snapshot reads (sessions, approvals, projections, balance).
+    /// Holds the follow of `objectWillChange` for as long as the link is up.
+    private var observation: AnyCancellable?
+
     private func observe(_ token: Int) {
         guard let app, token == tracking else { return }
-        let next = withObservationTracking { Self.snapshot(of: app) } onChange: { [weak self] in
-            Task { @MainActor in self?.observe(token) }
+        // `withObservationTracking` is iOS 17: watch what the model announces instead, once.
+        if observation == nil {
+            observation = app.objectWillChange.sink { [weak self] in
+                Task { @MainActor in self?.observe(token) }
+            }
         }
-        apply(next)
+        apply(Self.snapshot(of: app))
     }
 
     /// Something outside the model changed (a completion, the scene phase, the link to the watch).

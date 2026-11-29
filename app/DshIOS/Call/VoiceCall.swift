@@ -1,3 +1,4 @@
+import Combine
 import ActivityKit
 import SwiftUI
 import UIKit
@@ -464,12 +465,19 @@ final class VoiceCall: ObservableObject {
     }
 
     /// Something to approve or answer comes and goes in the conversation, not in the call.
+    /// Holds the follow of `objectWillChange` while the call is up.
+    private var observation: AnyCancellable?
+
     private func observeWaiting() {
         guard !ended else { return }
-        withObservationTracking { _ = waitingOnUser } onChange: { [weak self] in
-            Task { @MainActor in
-                self?.updateActivity()
-                self?.observeWaiting()
+        // `withObservationTracking` is iOS 17: the model is a plain `ObservableObject`, so a
+        // change comes through `objectWillChange`. One subscription lasts as long as the call.
+        if observation == nil {
+            observation = app.objectWillChange.sink { [weak self] in
+                Task { @MainActor in
+                    self?.updateActivity()
+                    self?.observeWaiting()
+                }
             }
         }
     }

@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 import WidgetKit
 
@@ -42,12 +43,18 @@ final class WidgetSnapshotWriter {
         apply(Self.snapshot(of: app))
     }
 
+    /// Holds the follow of `objectWillChange` for as long as the writer is up.
+    private var observation: AnyCancellable?
+
     private func observe() {
         guard let app else { return }
-        let next = withObservationTracking { Self.snapshot(of: app) } onChange: { [weak self] in
-            Task { @MainActor in self?.observe() }
+        // `withObservationTracking` is iOS 17: watch what the model announces instead, once.
+        if observation == nil {
+            observation = app.objectWillChange.sink { [weak self] in
+                Task { @MainActor in self?.observe() }
+            }
         }
-        apply(next)
+        apply(Self.snapshot(of: app))
     }
 
     private func apply(_ snapshot: WidgetSnapshot) {

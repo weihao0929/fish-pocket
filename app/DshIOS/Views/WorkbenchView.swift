@@ -60,13 +60,16 @@ struct WorkbenchView: View {
                 }
             }
         }
-        .onChange(of: tab, initial: true) { selected in
-            // A keyboard belongs to the tab that raised it.
-            dismissKeyboard()
-            visited.insert(selected)
-            if selected == .browser, browser == nil {
-                BrowserOwnership.open(model.sessionId, in: app) { browser = $0 }
-            }
+        .onAppear { arrive(at: tab) }
+        .onChange(of: tab) { now in arrive(at: now) }
+    }
+
+    /// A keyboard belongs to the tab that raised it.
+    private func arrive(at selected: WorkbenchTab) {
+        dismissKeyboard()
+        visited.insert(selected)
+        if selected == .browser, browser == nil {
+            BrowserOwnership.open(model.sessionId, in: app) { browser = $0 }
         }
     }
 

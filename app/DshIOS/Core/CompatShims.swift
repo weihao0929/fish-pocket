@@ -105,3 +105,43 @@ enum MicrophonePermission {
         return AVAudioSession.sharedInstance().recordPermission == .granted
     }
 }
+
+extension View {
+    /// `.symbolEffect(.bounce, value:)` is iOS 17. Before it the glyph just sits there.
+    @ViewBuilder
+    func bounceEffectCompat<V: Equatable>(value: V) -> some View {
+        if #available(iOS 17.0, *) {
+            self.symbolEffect(.bounce, value: value)
+        } else {
+            self
+        }
+    }
+}
+
+extension MicrophonePermission {
+    enum RecordState { case granted, denied, undecided }
+
+    static var state: RecordState {
+        if #available(iOS 17.0, *) {
+            switch AVAudioApplication.shared.recordPermission {
+            case .granted: return .granted
+            case .denied: return .denied
+            default: return .undecided
+            }
+        }
+        switch AVAudioSession.sharedInstance().recordPermission {
+        case .granted: return .granted
+        case .denied: return .denied
+        default: return .undecided
+        }
+    }
+
+    static func request() async -> Bool {
+        if #available(iOS 17.0, *) {
+            return await AVAudioApplication.requestRecordPermission()
+        }
+        return await withCheckedContinuation { continuation in
+            AVAudioSession.sharedInstance().requestRecordPermission { continuation.resume(returning: $0) }
+        }
+    }
+}
