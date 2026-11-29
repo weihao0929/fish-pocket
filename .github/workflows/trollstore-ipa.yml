@@ -60,7 +60,11 @@ jobs:
       - name: 归档（不签名）
         working-directory: app
         run: |
-          xcodebuild \
+          set -o pipefail
+          # 以前是 `| tee log | tail -40`：pipefail 没开，xcodebuild 退出码被 tail 吃掉，
+          # 归档明明失败了还往下走，最后报「archive 不存在」，错误清单也被 tail 裁没了。
+          # 现在失败就把 error: 行完整打出来。
+          if ! xcodebuild \
             -project DshIOS.xcodeproj \
             -scheme DshIOS \
             -destination 'generic/platform=iOS' \
@@ -70,7 +74,17 @@ jobs:
             ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" \
-            archive 2>&1 | tee /tmp/archive.log | tail -40
+            archive > /tmp/archive.log 2>&1
+          then
+            echo "=== 编译错误 ==="
+            grep -E 'error:|error :' /tmp/archive.log | sed -E 's#^.*/app/##' | sort -u | head -80
+            echo "=== 失败的构建命令 ==="
+            grep -A6 'The following build commands failed' /tmp/archive.log | head -20
+            echo "=== 最后 15 行 ==="
+            tail -15 /tmp/archive.log
+            exit 1
+          fi
+          tail -5 /tmp/archive.log
 
       - name: 装 ldid
         run: brew install ldid

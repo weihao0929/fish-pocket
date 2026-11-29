@@ -74,13 +74,14 @@ STATIC_PROVIDER = '''struct MiniAppsProvider: TimelineProvider {
         MiniAppsEntry(date: .now, apps: [MiniAppSummary(id: "demo", name: String(localized: "记账本"), icon: "💰", color: "#FF9500")])
     }
 
-    /// 16.4 的静态配置没有「用户挑哪几个」这一层，按最新的取。
-    func getSnapshot(in context: Context) async -> MiniAppsEntry {
-        entry(context)
+    /// 用 completion 那套写法：`TimelineProvider` 的协议要求就是这两个，只写 async 版不会自动满足。
+    /// 16.4 的静态配置也没有「用户挑哪几个」这一层，按最新的取。
+    func getSnapshot(in context: Context, completion: @escaping (MiniAppsEntry) -> Void) {
+        completion(entry(context))
     }
 
-    func getTimeline(in context: Context) async -> Timeline<MiniAppsEntry> {
-        Timeline(entries: [entry(context)], policy: .never)
+    func getTimeline(in context: Context, completion: @escaping (Timeline<MiniAppsEntry>) -> Void) {
+        completion(Timeline(entries: [entry(context)], policy: .never))
     }
 
     private func entry(_ context: Context) -> MiniAppsEntry {
