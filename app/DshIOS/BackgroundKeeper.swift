@@ -23,7 +23,7 @@ final class BackgroundKeeper {
     static let enabledKey = "backgroundKeepAlive"
     static let continuedKey = "continuedProcessing"
     /// Matches `BGTaskSchedulerPermittedIdentifiers` in project.yml.
-    private static let taskPrefix = (Bundle.main.bundleIdentifier ?? "com.wsw.dsh-ios") + ".task"
+    private static let taskPrefix = (Bundle.main.bundleIdentifier ?? "com.weihao0929.aipocket") + ".task"
 
     /// Silent audio.
     var enabled: Bool { UserDefaults.standard.object(forKey: Self.enabledKey) as? Bool ?? true }

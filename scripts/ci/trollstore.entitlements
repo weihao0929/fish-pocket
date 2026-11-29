@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- TrollStore 用 ldid 签，这里不能写 $(DSH_APP_GROUP) 这类 Xcode 变量：
+	     ldid 不展开它，签名里就留一个变量名，App Group 认不出来。 -->
+	<key>platform-application</key>
+	<true/>
+	<key>get-task-allow</key>
+	<true/>
+	<!-- 保持有沙盒：容器在 TrollStore 安装时由 installd 建好，引擎的文件都在里面
+	     （Application Support），不需要越出沙盒。 -->
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.com.weihao0929.aipocket</string>
+	</array>
+	<!-- 下面的能力 ldid 都签得进去。没有对应的系统授权，用的时候会失败，
+	     但界面上的入口还在（本机能力页会给出错误而不是闪退）。 -->
+	<key>com.apple.developer.healthkit</key>
+	<true/>
+	<key>com.apple.developer.homekit</key>
+	<true/>
+	<key>com.apple.developer.applesignin</key>
+	<array>
+		<string>Default</string>
+	</array>
+</dict>
+</plist>

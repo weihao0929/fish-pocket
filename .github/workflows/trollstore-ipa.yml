@@ -1,0 +1,111 @@
+# 阶段 B：出一个 TrollStore 能直接装的 IPA（不签名 → ldid 自签 → Payload/zip）。
+#
+# 为什么不用 Xcode 的签名：TrollStore 装机不走 Apple 的证书链，靠 ldid 把
+# platform-application 等 entitlements 直接写进签名。所以 archive 时全程
+# CODE_SIGNING_ALLOWED=NO，出包后逐个 Mach-O 用 ldid -S 签一遍。
+#
+# 裁三个扩展（DshLiveActivity / DshShare / DshWatch）：首版不做（见 docs/plan.md §2）。
+# 顺带删掉 iOS 17+ 才支持的 AppShortcuts.xcstrings，否则 16.4 下是硬错误。
+name: TrollStore IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      deployment_target:
+        description: '部署目标（不能高于设备的 16.6.1）'
+        required: false
+        default: '16.4'
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: xcode-27
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: engine/package-lock.json
+
+      - name: 选定 Xcode 27.2
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.2.app
+          xcodebuild -version
+
+      - name: 改部署目标是 ${{ inputs.deployment_target }}
+        working-directory: app
+        run: |
+          sed -i.bak -E "s/^(    iOS: )\"[0-9.]+\"/\1\"${{ inputs.deployment_target }}\"/" project.yml
+          grep -q "iOS: \"${{ inputs.deployment_target }}\"" project.yml \
+            || { echo "project.yml: deploymentTarget 没改成" >&2; exit 1; }
+          grep -A1 'deploymentTarget:' project.yml
+
+      - name: 裁掉首版不做的扩展/手表 target
+        run: python3 scripts/ci/trim_targets.py app/project.yml
+
+      - name: 准备工程（ci_post_clone.sh：工具、nodejs-mobile、Python、libgit2、引擎、xcodegen）
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
+          HOMEBREW_NO_INSTALL_CLEANUP: 1
+        run: app/ci_scripts/ci_post_clone.sh
+
+      - name: 归档（不签名）
+        working-directory: app
+        run: |
+          xcodebuild \
+            -project DshIOS.xcodeproj \
+            -scheme DshIOS \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/AiPocket.xcarchive \
+            -derivedDataPath build/DerivedData \
+            -skipPackagePluginValidation \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" \
+            archive 2>&1 | tee /tmp/archive.log | tail -40
+
+      - name: 装 ldid
+        run: brew install ldid
+
+      - name: 签名并打成 IPA
+        working-directory: app
+        run: |
+          mkdir -p build/ipa
+          bash ../scripts/ci/make-ipa.sh build/AiPocket.xcarchive build/ipa/AiPocket.ipa
+
+      - name: 出包后核对
+        working-directory: app
+        run: |
+          ipa=build/ipa/AiPocket.ipa
+          echo "--- 顶层 ---"
+          unzip -l "$ipa" | head -20
+          echo
+          echo "--- 四个框架的 load command ---"
+          tmp=$(mktemp -d)
+          unzip -q "$ipa" -d "$tmp"
+          app=$(find "$tmp/Payload" -maxdepth 1 -name '*.app' -print -quit)
+          exec_name=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")
+          for fw in DshRoot nodejs-mobile-cordova python ffmpeg; do
+            bin="$app/Frameworks/$fw.framework/$fw"
+            if [ -f "$bin" ]; then
+              echo "  $fw: $(otool -D "$bin" | tail -1)"
+            fi
+          done
+          echo
+          echo "--- 主 binary 的架构和最低系统 ---"
+          otool -arch arm64 -l "$app/$exec_name" | grep -A4 'LC_BUILD_VERSION' | head -8 || true
+          echo
+          echo "--- 包大小 ---"
+          du -sh "$app"
+
+      - name: 上传 IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: AiPocket-ipa
+          path: app/build/ipa/AiPocket.ipa
+          retention-days: 30
