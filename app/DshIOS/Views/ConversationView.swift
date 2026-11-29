@@ -258,13 +258,6 @@ struct ConversationView: View {
         .environment(\.sessionModel, model)
     }
 
-    /// The bar's buttons are taken off it for the time the app is out of sight. iPhone Duo open shows
-    /// the bar buttons of a split view's detail in the column at its trailing edge. Off screen, iOS
-    /// draws the app folded and open again for the app switcher, and the buttons that column had
-    /// come back faded and take no tap, until another conversation is opened. Put on the bar again
-    /// as the app comes back, they are new to the column, which shows them as they are.
-    }
-
     private func content(_ model: SessionModel) -> some View {
         contentSheets(contentActions(contentBody(model), model), model)
     }
@@ -526,6 +519,11 @@ struct ConversationView: View {
         .toolbar { conversationToolbar(model) }
     }
 
+    /// The bar's buttons are taken off it for the time the app is out of sight. iPhone Duo open shows
+    /// the bar buttons of a split view's detail in the column at its trailing edge. Off screen, iOS
+    /// draws the app folded and open again for the app switcher, and the buttons that column had
+    /// come back faded and take no tap, until another conversation is opened. Put on the bar again
+    /// as the app comes back, they are new to the column, which shows them as they are.
     private var barButtonsAway: Bool { ThisDevice.isDuo && scenePhase == .background }
 
     // MARK: Workbench
