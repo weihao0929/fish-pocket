@@ -19,11 +19,10 @@ extension View {
 private struct ImagePasteModifier: ViewModifier {
     let focused: Bool
     let composer: ComposerModel
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
 
     func body(content: Content) -> some View {
-        content.onChange(of: focused, initial: true) { _, now in
-            guard now else { return }
+        content.onChange(of: focused, initial: true) { now in            guard now else { return }
             // The text view becomes first responder as focus lands: one turn later it is there to find.
             DispatchQueue.main.async {
                 guard let view = UIResponder.focusedTextView else { return }
@@ -172,8 +171,7 @@ private struct ReturnKeySends: ViewModifier {
 
     func body(content: Content) -> some View {
         box.run = send
-        return content.onChange(of: focused, initial: true) { _, now in
-            guard now else { return }
+        return content.onChange(of: focused, initial: true) { now in            guard now else { return }
             // As for pasting: the text view is first responder one turn after focus lands.
             DispatchQueue.main.async {
                 guard let view = UIResponder.focusedTextView else { return }

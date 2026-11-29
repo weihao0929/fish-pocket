@@ -4,7 +4,7 @@ import SwiftUI
 /// mark, moving for what it does, a phrase for it, and how long the turn has run. While its
 /// answer streams the mark gives way to three dots.
 struct BotActivityLine: View {
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     let botId: String
     let model: SessionModel
     @State private var arrived = false
@@ -69,8 +69,7 @@ struct BotActivityLine: View {
         }
         .opacity(arrived ? 1 : 0)
         .frame(maxWidth: .infinity, minHeight: 28, alignment: .leading)
-        .onChange(of: current, initial: true) { _, current in
-            withAnimation(arrived ? .spring(response: 0.35, dampingFraction: 0.7) : nil) { line = current }
+        .onChange(of: current, initial: true) { current in            withAnimation(arrived ? .spring(response: 0.35, dampingFraction: 0.7) : nil) { line = current }
         }
         .task {
             // After the pass that laid the line out, so the whole of it is seen.
@@ -132,7 +131,7 @@ struct BotActivityLine: View {
 
 /// A member of a group speaking: its mark at work beside what it is doing.
 struct BotSpeakingLine: View {
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     let bot: BotInfo
 
     var body: some View {

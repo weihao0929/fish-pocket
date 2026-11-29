@@ -95,7 +95,7 @@ struct MiniAppScreen: View {
                     if let error = page.error { errorBanner(error) }
                 }
                 .navigationTitle(app.name)
-                .toolbarTitleDisplayMode(.inline)
+                .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItemGroup(placement: .topBarTrailing) {
                         Menu {
@@ -185,7 +185,7 @@ private struct MiniAppWebView: UIViewRepresentable {
 
     func makeUIView(context: Context) -> WKWebView {
         let configuration = WKWebViewConfiguration()
-        configuration.websiteDataStore = WKWebsiteDataStore(forIdentifier: app.dataStoreId)
+        configuration.websiteDataStore = MiniAppDataStores.make(app.dataStoreId)
         configuration.setURLSchemeHandler(MiniAppServer(app: app), forURLScheme: MiniAppServer.scheme)
         configuration.userContentController.add(context.coordinator.messages, name: MiniAppServer.messageName)
         configuration.allowsInlineMediaPlayback = true

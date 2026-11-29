@@ -14,7 +14,7 @@ struct ComposerStatusBar: View {
     var interactionArrived = false
     /// On from opening the sheet until it is gone; the conversation's own sheets wait for it.
     @Binding var sheetUp: Bool
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     @State private var showSheet = false
     /// The keyboard was up when the sheet opened: it comes back after.
     @State private var refocus = false
@@ -44,8 +44,7 @@ struct ComposerStatusBar: View {
         }) {
             ComposerStatusSheet(model: model, waiting: waiting, reveal: reveal)
         }
-        .onChange(of: interactionArrived) { _, arrived in
-            if arrived { showSheet = false }
+        .onChange(of: interactionArrived) { arrived in            if arrived { showSheet = false }
         }
     }
 
@@ -225,8 +224,7 @@ struct ComposerStatusSheet: View {
             .closeButton(dismiss)
             // The last section leaving (the tasks cleared, the goal done) leaves nothing to
             // show: close rather than stand there empty.
-            .onChange(of: hasContent) { _, has in
-                if !has { dismiss() }
+            .onChange(of: hasContent) { has in                if !has { dismiss() }
             }
         }
         .presentationDetents([.medium, .large])

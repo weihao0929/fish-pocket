@@ -10,7 +10,7 @@ import UniformTypeIdentifiers
 /// timeout, saving to the workspace, the web composer's capsule, the cache) is under 更多设置.
 /// The canvas, gallery and Studio are the plugin's own pages in the web version.
 struct ImageGenSettingsPage: View {
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     @State private var keys: [String: JSON] = [:]
     @State private var failure: String?
 
@@ -196,7 +196,7 @@ struct ImageGenSettingsPage: View {
 /// 生图 → Fish Pocket 账号: images paid in credits, through the Fish Pocket service, with no key
 /// of the user's own. What it is, the account it is paid from, and the switch to use it.
 struct ImageGenFishPocketPage: View {
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     @State private var failure: String?
     @State private var working = false
 
@@ -312,7 +312,7 @@ private struct TrailingField: View {
 /// card leaves to its configuration file (the folder paths and the host-admission switch stay
 /// out: the folders are the engine's own, and the switch would turn away these very pages).
 struct ImageGenMoreSettingsPage: View {
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     @State private var timeout = ""
     @State private var folder = ""
     @State private var ttl = ""
@@ -762,7 +762,7 @@ final class ImageGenDraft: ObservableObject {
 /// One API-key provider, or one OpenAI-compatible channel: key, address and model, a test,
 /// the channels (on OpenAI compatible), and the rest under 更多选项.
 struct ImageGenProviderPage: View {
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
     @State private var draft: ImageGenDraft
     @State private var keys: [String: JSON] = [:]
@@ -952,7 +952,7 @@ struct ImageGenProviderPage: View {
 /// OpenAI-compatible channel's name, models, edit request, quality and extra fields.
 struct ImageGenProviderOptionsPage: View {
     @ObservedObject var draft: ImageGenDraft
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
 
     private var mirror: SettingsMirror { app.settings }
 
@@ -1120,7 +1120,7 @@ struct ImageGenProviderOptionsPage: View {
 
 /// 本地 ComfyUI: its address and timeout, and the imported API workflows, one in use.
 struct ImageGenComfyPage: View {
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     @State private var loaded = false
     @State private var baseURL = ""
     @State private var workflows: [ImageGenWorkflow] = []
@@ -1316,7 +1316,7 @@ private struct ImageGenWorkflowPage: View {
 /// connectors' GitHub sign-in works the same way.
 struct ImageGenSubscriptionPage: View {
     let provider: ImageGenProvider
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.scenePhase) private var scenePhase
     @State private var busy = false
     @State private var testing = false
@@ -1393,16 +1393,14 @@ struct ImageGenSubscriptionPage: View {
             guard waiting else { return }
             await model.followSignIns()
         }
-        .onChange(of: account.state) { _, state in
-            guard state == .signedIn, page != nil else { return }
+        .onChange(of: account.state) { state in            guard state == .signedIn, page != nil else { return }
             InAppSafari.close(page)
             page = nil
             note = .init(text: String(localized: "登录成功"), error: false)
             Haptics.success()
             Task { await model.refreshStudio() }
         }
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .active { Task { await model.refreshAccounts() } }
+        .onChange(of: scenePhase) { phase in            if phase == .active { Task { await model.refreshAccounts() } }
         }
     }
 

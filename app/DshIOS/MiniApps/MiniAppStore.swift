@@ -136,7 +136,7 @@ final class MiniAppStore: ObservableObject {
     /// The folder and everything the app stored.
     func delete(_ app: MiniApp) async {
         try? FileManager.default.removeItem(at: app.folder)
-        try? await WKWebsiteDataStore.remove(forIdentifier: app.dataStoreId)
+        try? await MiniAppDataStores.remove(app.dataStoreId)
         refresh()
     }
 }

@@ -80,7 +80,7 @@ struct SignInSheet: View {
     /// The Fish Pocket credits alternative; nil hides it.
     var useFishPocket: (() -> Void)?
 
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
     @State private var safari: SFSafariViewController?
@@ -119,14 +119,14 @@ struct SignInSheet: View {
         .background(Palette.background)
         .presentationDetents([.medium, Self.choicesDetent, .large], selection: $detent)
         // Waiting on the browser needs little room; back to the choices, tall again.
-        .onChange(of: account.attemptActive) { _, active in detent = active ? .medium : Self.choicesDetent }
+        .onChange(of: account.attemptActive) { active inetent = active ? .medium : Self.choicesDetent }
         .presentationDragIndicator(.visible)
         .interactiveDismissDisabled(phase == "committing")
         .task {
             if autoStart && !account.attemptActive && !account.signedIn { await start() }
             else { openBrowserIfNeeded() }
         }
-        .onChange(of: account.view) { _, _ in update() }
+        .onChange(of: account.view) { _ inpdate() }
         .onDisappear {
             // Closing the dialog gives the attempt up, as on the web; Safari covering it does not.
             guard safari?.presentingViewController == nil else { return }
@@ -275,7 +275,7 @@ struct SignInSheet: View {
 /// usage and top-up, with the API Key alternative and sign-out below.
 /// The DeepSeek API key as a way in of its own (设置 › 连接方式): set, replaced or cleared in an alert.
 struct DeepSeekKeyRow: View {
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     @State private var keySet = false
     @State private var editing = false
     @State private var draft = ""
@@ -319,7 +319,7 @@ struct DeepSeekKeyRow: View {
 }
 
 struct AccountPage: View {
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     @State private var signingIn = false
     @State private var autoStart = false
     @State private var signOutCheck: SignOutCheck?
@@ -540,7 +540,7 @@ struct AccountAvatar: View {
 
 /// Shell notices from the account: the toast line and the notification card.
 struct AccountNotices: View {
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.openURL) private var openURL
 
     var body: some View {

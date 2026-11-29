@@ -3,7 +3,7 @@ import SwiftUI
 /// 插件: browse a market and manage what is installed. It reads the same market and plugin models
 /// as 设置 → 插件, which stays as it is until this page replaces it.
 struct PluginStoreView: View {
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     /// The sidebar button, where this page is the split view's detail.
     var openSidebar: (() -> Void)?
     @AppStorage("dsh.store.tab") private var tab = "installed"
@@ -46,8 +46,7 @@ struct PluginStoreView: View {
             guard model.readiness == .ready else { return }
             await model.market.loadIndexes(app)
         }
-        .onChange(of: manager.marketEnabled) { _, enabled in
-            if !enabled { model.marketTurnedOff() } else if model.readiness == .off { Task { await model.prepare(app) } }
+        .onChange(of: manager.marketEnabled) { enabled in            if !enabled { model.marketTurnedOff() } else if model.readiness == .off { Task { await model.prepare(app) } }
         }
         .followSettings()
     }
@@ -106,7 +105,7 @@ struct PluginStoreView: View {
 // MARK: - 发现
 
 private struct StoreDiscoverPage: View {
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     let model: PluginStoreModel
     @Binding var searching: Bool
     let manage: () -> Void
@@ -472,7 +471,7 @@ struct StoreArt: View {
 }
 
 private struct StoreRow: View {
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     let entry: StoreEntry
     let model: PluginStoreModel
     let wide: Bool
@@ -582,7 +581,7 @@ private struct StoreRow: View {
 
 /// Everything 设置 → 插件 lists, this store's way round: what the user added comes first.
 private struct StoreInstalledPage: View {
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     let showDiscover: () -> Void
 
     private var manager: PluginManagerModel { app.plugins }
@@ -665,7 +664,7 @@ private struct StoreInstalledPage: View {
 
 /// 实验性插件 → 查看全部.
 private struct StoreAllExtensions: View {
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
 
     var body: some View {
         List {
@@ -679,7 +678,7 @@ private struct StoreAllExtensions: View {
 
 /// An installed or official package; its switch and removal are on the detail page it opens.
 private struct StorePackageRow: View {
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     let package: PluginPackage
 
     var body: some View {
@@ -729,7 +728,7 @@ private struct StorePackageRow: View {
 /// The index list, written whole with `setIndexes`. The example sources are third-party: each is
 /// off until the user turns it on and confirms that, and is then an ordinary source of theirs.
 struct StoreSourcesSheet: View {
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
     let model: PluginStoreModel
     @State private var draft = ""
@@ -782,7 +781,7 @@ struct StoreSourcesSheet: View {
                         .keyboardType(.URL)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                        .onChange(of: draft) { _, _ in market.clearSourceFailure() }
+                        .onChange(of: draft) { _ inarket.clearSourceFailure() }
                     if !draft.isEmpty, let failure = failureText { Text(failure).font(.caption).foregroundStyle(Palette.removed) }
                     Button("添加") {
                         let url = draft.trimmingCharacters(in: .whitespaces)

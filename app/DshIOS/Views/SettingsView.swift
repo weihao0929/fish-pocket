@@ -47,7 +47,7 @@ private struct SettingsSheet: View {
 }
 
 private struct SettingsList: View {
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     @EnvironmentObject private var engine: NodeEngine
     @Environment(\.openSession) private var openSession
     @State private var defaultModel: String?
@@ -202,8 +202,7 @@ private struct SettingsList: View {
                     Label("语言", systemImage: "globe")
                 }
                 .pickerValueTint()
-                .onChange(of: languageChoice) { _, value in
-                    AppLanguage.chosen = value == "system" ? nil : value
+                .onChange(of: languageChoice) { value in                    AppLanguage.chosen = value == "system" ? nil : value
                     languageChanged = true
                 }
             }
@@ -342,7 +341,7 @@ private struct SettingsList: View {
 
 /// 设置 → 高级: the pages for people who look under the hood.
 private struct AdvancedSettingsPage: View {
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     @EnvironmentObject private var engine: NodeEngine
     @State private var showWeb = false
     @State private var showCordis = false
@@ -404,7 +403,7 @@ private struct UpdateRow: View {
 
 /// 设置 → 关于: versions, storage and how the engine is doing.
 private struct AboutPage: View {
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     @EnvironmentObject private var engine: NodeEngine
     let engineVersion: String?
     @State private var storage: Int64?
@@ -464,7 +463,7 @@ private struct AboutPage: View {
 
 /// 全部设置: every settings namespace, by topic.
 private struct AllSettingsPage: View {
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
 
     private var mirror: SettingsMirror { app.settings }
 

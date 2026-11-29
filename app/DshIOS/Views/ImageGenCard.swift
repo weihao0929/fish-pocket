@@ -7,7 +7,7 @@ import SwiftUI
 struct ImageGenCard: View {
     let call: ToolCall
     let live: Bool
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
 
     static let tools: Set<String> = ["generate_image", "generate_images", "edit_image"]
     static func handles(_ call: ToolCall) -> Bool { tools.contains(call.displayName) }

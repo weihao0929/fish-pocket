@@ -18,7 +18,7 @@ struct SessionTitleMenu: View {
     let shareImage: () -> Void
     let chooseVoice: () -> Void
     let exportLog: () -> Void
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.horizontalSizeClass) private var sizeClass
 
     private var durableTitle: String? { app.durableTitle(of: sessionId) ?? streamTitle }
@@ -71,7 +71,7 @@ struct SessionTitleMenu: View {
 struct SessionHeaderActions: View {
     let sessionId: String
     let open: (SessionHeaderSheet) -> Void
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
 
     private struct Entry: Identifiable {
         let sheet: SessionHeaderSheet

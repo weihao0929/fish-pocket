@@ -177,8 +177,7 @@ struct VoicePickerPage: View {
         .navigationTitle("声音")
         .navigationBarTitleDisplayMode(.inline)
         // One voice heard at a time.
-        .onChange(of: preview.loading) { _, voice in
-            if voice != nil, trying != nil { reading.stop(); trying = nil }
+        .onChange(of: preview.loading) { voice in            if voice != nil, trying != nil { reading.stop(); trying = nil }
         }
         .onDisappear {
             preview.stop()

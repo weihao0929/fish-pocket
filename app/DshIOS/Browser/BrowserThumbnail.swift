@@ -195,6 +195,6 @@ struct BrowserThumbnail: View {
         .transition(.opacity.combined(with: .scale(scale: 0.8, anchor: .bottomLeading)))
         .onAppear { browser.watchThumbnail(true) }
         .onDisappear { browser.watchThumbnail(false) }
-        .onChange(of: browser.selectedId) { _, _ in browser.thumbnailStale(settle: 0) }
+        .onChange(of: browser.selectedId) { _ inrowser.thumbnailStale(settle: 0) }
     }
 }

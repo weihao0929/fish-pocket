@@ -84,7 +84,7 @@ final class AgentPresetCatalog: ObservableObject {
 struct AgentPresetChip: View {
     let sessionId: String
     let catalog: AgentPresetCatalog
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     @State private var current: String?
     @State private var choosing = false
 

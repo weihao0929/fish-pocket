@@ -251,7 +251,7 @@ extension AppModel {
 }
 
 private struct FollowSettings: ViewModifier {
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
 
     func body(content: Content) -> some View {
         content.task(id: app.settingsRevision) { await app.settings.refresh(revision: app.settingsRevision) }

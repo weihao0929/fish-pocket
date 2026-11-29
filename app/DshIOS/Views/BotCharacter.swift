@@ -23,6 +23,9 @@ struct BotCharacter: Identifiable {
     let id: String
     /// In a 100-unit box.
     let body: Path
+    /// Taken out of the body, not added to it (`Path.subtracting` is iOS 17).
+    /// A look that keeps a gap needs this: the moon's crescent, the magnet's arms.
+    var holes: [Path] = []
     let eyes: Eyes
     var patches: [Patch] = []
 
@@ -69,7 +72,7 @@ struct BotCharacter: Identifiable {
         BotCharacter(id: "squircle", body: Draw.superellipse(centre: (50, 50), radius: 41, power: 4.2), eyes: Eyes(x: 50, y: 50)),
         BotCharacter(id: "hex", body: Draw.star(points: 3, outer: 45, inner: 45, centre: (50, 50), radius: 10), eyes: Eyes(x: 50, y: 50)),
         BotCharacter(id: "moon",
-                     body: Draw.circle(50, 50, 42).subtracting(Draw.circle(75, 31, 33)),
+                     body: Draw.circle(50, 50, 42), holes: [Draw.circle(75, 31, 33)],
                      eyes: Eyes(x: 36, y: 62, gap: 15, width: 8.5, height: 14)),
         BotCharacter(id: "wave", body: Draw.hemmed, eyes: Eyes(x: 50, y: 45)),
         BotCharacter(id: "zed",
@@ -81,11 +84,12 @@ struct BotCharacter: Identifiable {
                      patches: [Patch(path: Path(ellipseIn: CGRect(x: 5, y: 46, width: 90, height: 34)), dark: true, opacity: 0.14)]),
         BotCharacter(id: "plus", body: Draw.join(Draw.box(33, 9, 34, 82, 12), Draw.box(9, 33, 82, 34, 12)), eyes: Eyes(x: 50, y: 50, gap: 18, width: 9.5, height: 16)),
         BotCharacter(id: "magnet",
-                     body: Draw.join(Draw.box(14, 9, 72, 48, 7), Draw.circle(50, 54, 36)).subtracting(Draw.join(Draw.box(38, 0, 24, 50, 0), Draw.circle(50, 50, 12))),
+                     body: Draw.join(Draw.box(14, 9, 72, 48, 7), Draw.circle(50, 54, 36)),
+                     holes: [Draw.join(Draw.box(38, 0, 24, 50, 0), Draw.circle(50, 50, 12))],
                      eyes: Eyes(x: 50, y: 76, gap: 20, width: 9, height: 14),
                      patches: [Patch(path: Draw.box(10, 5, 80, 17, 0), opacity: 0.55)]),
         BotCharacter(id: "pebbles", body: Draw.join(Draw.circle(50, 65, 28), Draw.circle(29, 36, 17), Draw.circle(67, 30, 20)), eyes: Eyes(x: 50, y: 67, gap: 22, width: 10.5, height: 18)),
-        BotCharacter(id: "ring", body: Draw.circle(50, 52, 41).subtracting(Draw.circle(50, 31, 11)), eyes: Eyes(x: 50, y: 64, gap: 24, width: 10.5, height: 18)),
+        BotCharacter(id: "ring", body: Draw.circle(50, 52, 41), holes: [Draw.circle(50, 31, 11)], eyes: Eyes(x: 50, y: 64, gap: 24, width: 10.5, height: 18)),
         BotCharacter(id: "gem",
                      body: Draw.polygon([(30, 13), (70, 13), (93, 40), (50, 93), (7, 40)], radius: 7),
                      eyes: Eyes(x: 50, y: 50, gap: 22, width: 10, height: 17),
@@ -432,7 +436,17 @@ struct BotMark: View {
             context.translateBy(x: -pivot.x, y: -pivot.y)
             if ringed { context.drawLayer { Self.ring(&$0, body: character.body, fill: fill) } }
             if let outline { context.stroke(character.body, with: .color(outline), style: StrokeStyle(lineWidth: 10, lineJoin: .round)) }
-            context.fill(character.body, with: fill)
+            // Cut the gaps out of the body rather than adding another shape: `holes` is what
+            // `Path.subtracting` used to be, done by erasing from the body's own layer.
+            if character.holes.isEmpty {
+                context.fill(character.body, with: fill)
+            } else {
+                context.drawLayer { body in
+                    body.fill(character.body, with: fill)
+                    body.blendMode = .destinationOut
+                    for hole in character.holes { body.fill(hole, with: .color(.black)) }
+                }
+            }
             if !character.patches.isEmpty { context.drawLayer { Self.patches(&$0, character) } }
             Self.eyes(&context, character.eyes, pose: pose)
         }

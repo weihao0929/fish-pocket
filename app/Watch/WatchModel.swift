@@ -7,7 +7,7 @@ import WatchKit
 /// the wrist only draws, taps the user and sends back what they chose.
 @MainActor
 
-final class WatchModel: ObservableObject, NSObject {
+final class WatchModel: NSObject, ObservableObject {
     /// How the fish looks and what the first lines say.
     enum Mood { case offline, unknown, waiting, running, idle, done }
 

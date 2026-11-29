@@ -23,7 +23,7 @@ struct FishPocketPrivacyNote: View {
 struct FishPocketPage: View {
     /// Opened because a conversation ran out of credits: the page is then about buying more.
     var topUp = false
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.systemLists) private var systemLists
     @State private var selected: String?
     @State private var phoneSheet = false
@@ -306,7 +306,7 @@ private struct CardSurface: ViewModifier {
 struct AppleSignInButton: View {
     /// A failure to show; nil clears it.
     let report: (String?) -> Void
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.colorScheme) private var colorScheme
     @State private var nonce = FishPocketAccount.appleNonce()
     @State private var busy = false
@@ -349,7 +349,7 @@ struct AppleSignInButton: View {
 
 /// Phone number and SMS code (mainland China numbers).
 struct PhoneSignInSheet: View {
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
     @State private var phone = ""
     @State private var code = ""
@@ -727,7 +727,7 @@ struct FishPocketTopUpSheet: View {
 
 /// The Fish Pocket toast line (purchases credited, sign-in lost).
 struct FishPocketNotices: View {
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
 
     var body: some View {
         VStack {

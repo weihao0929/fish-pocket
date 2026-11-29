@@ -142,7 +142,7 @@ final class ModelProvidersModel: ObservableObject {
 /// 设置 → 模型 (M-01…M-13): the default model, one row per configured provider with its
 /// key state, an editor page per provider, and the add flow in a sheet of its own.
 struct ModelProvidersPage: View {
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     @State private var model = ModelProvidersModel()
     @State private var deleteTarget: ProviderRow?
     @State private var deleting = false
@@ -370,7 +370,7 @@ private struct APIKeyField: View {
                 .accessibilityLabel(revealed ? "隐藏密钥" : "显示密钥")
             }
         }
-        .onChange(of: text) { _, _ in revealed = false }
+        .onChange(of: text) { _ inevealed = false }
     }
 }
 
@@ -427,7 +427,7 @@ private struct ProviderEditorPage: View {
 /// key second; a failure in the key step retries only that step. Adding splits the same card
 /// in two: the key here, then 下一步 to the models, which saves.
 private struct ProviderEditor: View {
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     let model: ModelProvidersModel
     let row: ProviderRow
     let namespace: JSON
@@ -524,8 +524,7 @@ private struct ProviderEditor: View {
                     .groupedRow()
                 }
             }
-            .onChange(of: attempts) { _, _ in
-                withAnimation { proxy.scrollTo(failedAt == .key ? Self.keyAnchor : Self.failureAnchor, anchor: .center) }
+            .onChange(of: attempts) { _ in                withAnimation { proxy.scrollTo(failedAt == .key ? Self.keyAnchor : Self.failureAnchor, anchor: .center) }
             }
         }
         .inkTint()
@@ -1236,7 +1235,7 @@ private enum CatalogFamily { case deepseek, piAi }
 
 /// M-07: the model rows, their reset, add and fetch actions (M-13).
 private struct ModelCatalogSection: View {
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     let models: [JSON]
     /// nil: a new custom API, which has no inherited catalog to speak of.
     let overridden: Bool?
@@ -1663,7 +1662,7 @@ private struct ModelPickerSheet: View {
 /// comes first, then the models. The list is read once: saving moves a provider out of
 /// what can be added, and the page it pushed must survive a failed key step.
 private struct AddProviderSheet: View {
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
     let model: ModelProvidersModel
     @State private var addable: [ProviderRow]?
@@ -1722,7 +1721,7 @@ private struct AddProviderSheet: View {
 /// and key, then the models it lists. The provider ID is derived from the name or the
 /// address; 高级 can name it.
 private struct CustomProviderForm: View {
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     let model: ModelProvidersModel
     let namespace: JSON
     let protocols: [String]

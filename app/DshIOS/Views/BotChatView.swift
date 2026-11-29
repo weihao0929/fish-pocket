@@ -3,7 +3,7 @@ import SwiftUI
 /// A Bot's own chat: its session in the conversation view, with the Bot as the title
 /// and what waits on the user (a model to pick, a question, a form) above the composer.
 struct BotChatView: View {
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     let botId: String
     @State private var detailOpen = false
     @State private var detailTab = BotDetailView.Tab.profile
@@ -35,19 +35,16 @@ struct BotChatView: View {
             .sheet(isPresented: $sideChatOpen) {
                 BotSideChatSheet(botId: botId).environment(\.browserLinks, BrowserLinks(sessionId: bot.sessionId, origin: app.client.origin))
             }
-            .onChange(of: team.memoryRequest) { _, request in
-                guard request == botId else { return }
+            .onChange(of: team.memoryRequest) { request in                guard request == botId else { return }
                 team.memoryRequest = nil
                 detailTab = .memory
                 detailOpen = true
             }
-            .onChange(of: team.sideChatRequest) { _, request in
-                guard request == botId else { return }
+            .onChange(of: team.sideChatRequest) { request in                guard request == botId else { return }
                 team.sideChatRequest = nil
                 Task { try? await Task.sleep(for: .milliseconds(350)); sideChatOpen = true }
             }
-            .onChange(of: team.scheduleRequest) { _, request in
-                guard request == .bot(botId) else { return }
+            .onChange(of: team.scheduleRequest) { request in                guard request == .bot(botId) else { return }
                 team.scheduleRequest = nil
                 detailTab = .schedules
                 // After the tray's sheet has gone.
@@ -66,7 +63,7 @@ struct BotChatView: View {
 
 /// The bar's title: the Bot's mark, name and what it is doing.
 private struct BotTitle: View {
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     let bot: BotInfo
 
     var body: some View {
@@ -101,7 +98,7 @@ struct BotTitleCapsule: ViewModifier {
 
 /// What waits on the user in this chat. Tool approvals are the conversation view's own.
 private struct BotPending: View {
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     let bot: BotInfo
 
     var body: some View {
@@ -156,7 +153,7 @@ struct BotCard<Content: View>: View {
 
 /// A question the Bot asked (ds-bot's `ask_user`): its options as buttons.
 private struct BotQuestionCard: View {
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     let bot: BotInfo
     let question: JSON
     @State private var picked: Set<String> = []
@@ -229,7 +226,7 @@ private struct BotQuestionCard: View {
 
 /// A Bot holds its greeting until it has a model.
 private struct BotModelPicker: View {
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     let bot: BotInfo
     @State private var saving = false
 
@@ -297,7 +294,7 @@ private struct BotModelPicker: View {
 
 /// The chat's menu in the bar: what the chat can do beyond sending a message.
 struct BotChatMenu: View {
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     let target: BotComposer
     let model: SessionModel
     /// The conversation's tools, for a chat that has them.

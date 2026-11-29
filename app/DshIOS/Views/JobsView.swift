@@ -102,7 +102,7 @@ final class JobsModel: ObservableObject {
 struct JobsSheet: View {
     let sessionId: String
     let jobs: JobsModel
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
     @State private var stopping: JobRow?
     @State private var settledOpen: Bool?
@@ -221,7 +221,7 @@ struct JobOutputView: View {
     let sessionId: String
     let jobs: JobsModel
     let job: JobRow
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     @State private var text = ""
     @State private var gap = false
     @State private var failure: String?

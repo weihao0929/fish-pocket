@@ -177,7 +177,7 @@ final class CallBubbleWindow: NSObject {
 /// while she thinks; under it the name and how the call stands; at the bottom three round
 /// buttons, with a card above them when something needs the user.
 struct CallScreen: View {
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     let call: VoiceCall
     @State private var settingsOpen = false
 

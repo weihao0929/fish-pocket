@@ -12,7 +12,7 @@ import SwiftUI
 final class BrowserModel: ObservableObject {
     @MainActor
     
-    final class Tab: ObservableObject, Identifiable {
+    final class Tab: Identifiable, ObservableObject {
         /// Short and stable while the app runs (`t1`, `t2`…): the agent names tabs by it.
         let id: String
         /// The live page; nil once it was let go to save memory, until it is wanted again.

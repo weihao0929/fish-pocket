@@ -66,7 +66,7 @@ struct BotReactionChip: View {
 
 /// How long a reply's reasoning took, as ds-bot timed it: a line at the end of its steps.
 struct BotThinkingTime: View {
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.botTimeline) private var bot
     let turn: Int
     @State private var seconds: Int?

@@ -36,7 +36,7 @@ struct DrawerView: View {
         }
     }
 
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     @EnvironmentObject private var engine: NodeEngine
     let selection: String?
     /// Where a new conversation from the top button goes: the current session's workspace.
@@ -131,8 +131,7 @@ struct DrawerView: View {
             .background(Palette.background)
             // 操控手机's row says whether iCTRL runs; it changes while the user is in iCTRL.
             .task { await phoneControl.refresh() }
-            .onChange(of: scenePhase) { _, phase in
-                if phase == .active {
+            .onChange(of: scenePhase) { phase in                if phase == .active {
                     Task { await phoneControl.refresh() }
                     miniApps.refresh()
                 }

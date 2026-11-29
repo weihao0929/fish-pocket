@@ -191,7 +191,7 @@ struct SchemaFormContext {
 /// The page of one settings namespace (the generic form, used where no native page
 /// exists): every edit is written on its own as soon as it is committed.
 struct NamespaceFormView: View {
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     let title: String
     let ns: String
 
@@ -605,7 +605,7 @@ private struct CommitTextField: View {
             .focused($focused)
             .submitLabel(.done)
             .onSubmit { focused = false }
-            .onChange(of: focused) { _, now in if !now { commit() } }
+            .onChange(of: focused) { now inf !now { commit() } }
             .onDisappear { if focused { commit() } }
     }
 }
@@ -649,7 +649,7 @@ private struct NumberField: View {
             FieldNotes(node: node, problem: problem)
         }
         .onAppear { text = format(stored) }
-        .onChange(of: stored) { _, value in text = format(value); problem = nil }
+        .onChange(of: stored) { value inext = format(value); problem = nil }
     }
 
     private var placeholder: String {
@@ -731,7 +731,7 @@ private struct StringField: View {
                     .frame(minHeight: 90)
                     .font(node.role == "markdown" ? .body.monospaced() : .body)
                     .focused($editorFocused)
-                    .onChange(of: editorFocused) { _, now in if !now { commit() } }
+                    .onChange(of: editorFocused) { now inf !now { commit() } }
                     .onDisappear { if editorFocused { commit() } }
             case "datetime", "date", "time":
                 DatePicker(selection: Binding(get: { Self.parseDate(stored) ?? Date() }, set: { context.save(path, .string(Self.formatDate($0, role: node.role))) }),
@@ -752,7 +752,7 @@ private struct StringField: View {
             FieldNotes(node: node, problem: problem)
         }
         .onAppear { text = stored ?? "" }
-        .onChange(of: stored) { _, value in text = value ?? ""; problem = nil }
+        .onChange(of: stored) { value inext = value ?? ""; problem = nil }
     }
 
     private func commit() {
@@ -832,7 +832,7 @@ private struct SecretField: View {
 /// F-04: a credential reference. The field holds a reference name (`DEEPSEEK_API_KEY`),
 /// not a key; the key itself goes to `credentials/set` under that name.
 private struct CredentialRefField: View {
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     let context: SchemaFormContext
     let key: String
     let node: SchemaNode

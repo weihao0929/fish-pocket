@@ -9,7 +9,7 @@ import WebKit
 /// agent can open one before the user ever looks at the workbench.
 @MainActor
 
-final class BrowserPage: ObservableObject, NSObject {
+final class BrowserPage: NSObject, ObservableObject {
     @Published var address = ""
     /// The refused address's reason, shown under the bar.
     @Published var addressError: String?
@@ -58,7 +58,7 @@ final class BrowserPage: ObservableObject, NSObject {
     /// Every tab of every conversation's browser shares one store of its own, kept across launches, so a site
     /// signed in to once stays signed in, for the user and for the agent. It is apart from the default store,
     /// where the engine's web view keeps its session cookie, and from Safari, which no app can read.
-    static let store = WKWebsiteDataStore(forIdentifier: UUID(uuidString: "8E4C2D1A-5B7F-4A3E-9C6D-2F1B0A9E7D45")!)
+    static let store = MiniAppDataStores.make(UUID(uuidString: "8E4C2D1A-5B7F-4A3E-9C6D-2F1B0A9E7D45")!)
 
     /// Sign out of every site: cookies, storage and caches of all the conversations' browsers.
     static func clearWebsiteData() async {
@@ -437,7 +437,7 @@ extension BrowserPage: WKNavigationDelegate, WKUIDelegate {
 /// A conversation's browser in the workbench or full screen: the tab in front, its bar, and the tabs.
 struct WorkbenchBrowser: View {
     let model: BrowserModel
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
 
     var body: some View {
         Group {
@@ -448,7 +448,7 @@ struct WorkbenchBrowser: View {
                 Palette.background.onAppear { model.reviveSelected() }
             }
         }
-        .onChange(of: model.selectedId) { _, _ in model.reviveSelected() }
+        .onChange(of: model.selectedId) { _ inodel.reviveSelected() }
         .onDisappear {
             // The conversation was archived while its page was on screen, where it was left alone:
             // once it is put away, it goes too. After a moment, when the page has left the window.
@@ -500,7 +500,7 @@ private struct BrowserPageView: View {
         }
         .sheet(isPresented: $showingTabs) { BrowserTabsSheet(model: model) }
         .onAppear(perform: takeFocus)
-        .onChange(of: showingTabs) { _, showing in if !showing { takeFocus() } }
+        .onChange(of: showingTabs) { showing inin if !showing { takeFocus() } }
     }
 
     /// A blank tab the user just opened: the cursor goes to its address bar, once nothing covers it.

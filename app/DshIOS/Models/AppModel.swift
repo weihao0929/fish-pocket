@@ -748,7 +748,7 @@ final class AppModel: ObservableObject {
 /// redrawn when it changes, and no others. Equatable, so that writing an equal value redraws
 /// nothing (the observation macro compares before it notifies).
 
-final class Tracked<Value: ObservableObject, Equatable> {
+final class Tracked<Value: Equatable>: ObservableObject {
     @Published var value: Value
     init(_ value: Value) { self.value = value }
 }

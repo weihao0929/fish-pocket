@@ -78,7 +78,7 @@ extension View {
 /// 设置 › 自动化 (edit, pause, run history, delete); ds-bot adds creating one for the Bot
 /// and follows it when the chat moves to a new part.
 struct BotScheduleSection: View {
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     let schedules: BotSchedules
 
     var body: some View {
@@ -147,7 +147,7 @@ struct BotScheduleCreateSheet: View {
         }
     }
 
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
     let target: BotScheduleTarget
     let created: (JSON) -> Void
@@ -200,7 +200,7 @@ struct BotScheduleCreateSheet: View {
             .navigationTitle("新建定时任务")
             .navigationBarTitleDisplayMode(.inline)
             .saveToolbar(canSave: canSave, saving: saving, cancel: { dismiss() }) { save() }
-            .onChange(of: unit) { _, _ in amount = min(amount, maxAmount) }
+            .onChange(of: unit) { _ inmount = min(amount, maxAmount) }
         }
     }
 

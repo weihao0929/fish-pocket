@@ -63,9 +63,9 @@ struct MiniAppsPage: View {
         // The ideas are for a first one; once there is one of their own, the bar alone.
         .conversationDock { MiniAppRequestBar(first: mine.isEmpty) }
         .navigationTitle(Self.tabTitle)
-        .toolbarTitleDisplayMode(.inline)
+        .navigationBarTitleDisplayMode(.inline)
         .onAppear { store.refresh() }
-        .onChange(of: scenePhase) { _, phase in if phase == .active { store.refresh() } }
+        .onChange(of: scenePhase) { phase inf phase == .active { store.refresh() } }
         .sheet(item: $addingToHome) { AddToHomeScreenSheet(target: $0) }
         .confirmationDialog("删除「\(deleting?.name ?? "")」？", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), titleVisibility: .visible) {
             Button("删除 Mini App", role: .destructive) {
@@ -149,7 +149,7 @@ struct MiniAppsPage: View {
 private struct MiniAppRequestBar: View {
     /// No app of the user's own yet: ideas over the bar, and the bar asks what they want.
     let first: Bool
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     @State private var text = ""
     @FocusState private var typing: Bool
 
@@ -195,8 +195,7 @@ private struct MiniAppRequestBar: View {
         // The ideas scroll past the bar's padding to the screen's edge, not into the safe area
         // beside it. Cut at the sides only.
         .mask { Rectangle().padding(.vertical, -200) }
-        .onChange(of: typing) { _, now in
-            if now && text.isEmpty { text = Self.opening } else if !now && text == Self.opening { text = "" }
+        .onChange(of: typing) { now in            if now && text.isEmpty { text = Self.opening } else if !now && text == Self.opening { text = "" }
         }
     }
 
@@ -222,7 +221,7 @@ private struct MiniAppRequestBar: View {
             }
             .padding(.horizontal, 4)
         }
-        .scrollClipDisabled()
+        .scrollClipDisabledCompat()
     }
 
     /// The composer's: ink once there is something to send. With nothing yet it opens the keyboard.

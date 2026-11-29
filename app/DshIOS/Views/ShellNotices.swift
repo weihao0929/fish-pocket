@@ -5,7 +5,7 @@ import SwiftUI
 /// and the account notices. At the bottom, in the thumb's reach just above the
 /// composer, the shell toast (S-128, one at a time, a newer one replaces it).
 struct ShellNotices: View {
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.noticesHosted) private var hosted
     /// The window's bottom docks: where the page in front has its composer.
     @Environment(\.optionalDocks) private var docks

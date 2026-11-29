@@ -279,7 +279,7 @@ final class PluginMarketModel: ObservableObject {
 
 /// 发现 (MK-01…MK-09): browse an index, search and filter it, and hand an install to P-10.
 struct PluginMarketPage: View {
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     @State private var model = PluginMarketModel()
     @State private var managing = false
     @State private var search = ""
@@ -690,7 +690,7 @@ private struct MarketEntryDetail: View {
 
 /// MK-08: 安装「{name}」？ with where it comes from, then the install sheet.
 private struct MarketInstallConfirm: View {
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
     let choice: MarketChoice
 
@@ -750,7 +750,7 @@ private struct MarketInstallConfirm: View {
 
 /// MK-03: the index list, written whole with `setIndexes`.
 private struct MarketSourcesSheet: View {
-    @EnvironmentObject private var app
+    @EnvironmentObject private var app: AppModel
     @Environment(\.dismiss) private var dismiss
     let model: PluginMarketModel
     @State private var draft = ""
@@ -781,7 +781,7 @@ private struct MarketSourcesSheet: View {
                         .keyboardType(.URL)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                        .onChange(of: draft) { _, _ in model.clearSourceFailure() }
+                        .onChange(of: draft) { _ inodel.clearSourceFailure() }
                     if let failure = failureText { Text(failure).font(.caption).foregroundStyle(Palette.removed) }
                     Button("添加") {
                         let url = draft.trimmingCharacters(in: .whitespaces)

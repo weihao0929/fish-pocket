@@ -31,7 +31,7 @@ struct RemoteSlash {
 /// channel is re-established, and counts as current only while the channel is up.
 @MainActor
 
-final class RemoteSessionModel: ObservableObject, Identifiable {
+final class RemoteSessionModel: Identifiable, ObservableObject {
     enum Link: Equatable { case connecting, live, reconnecting, failed(String) }
 
     let id: String
