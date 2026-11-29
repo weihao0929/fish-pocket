@@ -1,3 +1,4 @@
+import AVFAudio
 import SwiftUI
 import WebKit
 
@@ -56,5 +57,51 @@ extension View {
         } else {
             self.opacity(isActive ? 1 : 0.45)
         }
+    }
+}
+
+extension Path {
+    /// `Path.union` is iOS 17. These glyphs join shapes that barely overlap, and they are
+    /// filled with the nonzero rule, so appending the subpath draws the same outline.
+    func joined(_ other: Path) -> Path {
+        var copy = self
+        copy.addPath(other)
+        return copy
+    }
+}
+
+extension View {
+    /// `.contentTransition(.symbolEffect(.replace))` is iOS 17. Before it the glyph simply swaps.
+    @ViewBuilder
+    func symbolReplaceTransition() -> some View {
+        if #available(iOS 17.0, *) {
+            self.contentTransition(.symbolEffect(.replace))
+        } else {
+            self
+        }
+    }
+
+    /// `.searchable(text:isPresented:...)` is iOS 17. Before it the field can only be pulled
+    /// down by hand, not opened from code (⌘F): the bar is in the drawer either way.
+    @ViewBuilder
+    func searchableCompat(text: Binding<String>,
+                          isPresented: Binding<Bool>,
+                          placement: SearchFieldPlacement = .automatic,
+                          prompt: Text? = nil) -> some View {
+        if #available(iOS 17.0, *) {
+            self.searchable(text: text, isPresented: isPresented, placement: placement, prompt: prompt)
+        } else {
+            self.searchable(text: text, placement: placement, prompt: prompt)
+        }
+    }
+}
+
+/// `AVAudioApplication` is iOS 17; the session has answered the same question since iOS 8.
+enum MicrophonePermission {
+    static var isGranted: Bool {
+        if #available(iOS 17.0, *) {
+            return AVAudioApplication.shared.recordPermission == .granted
+        }
+        return AVAudioSession.sharedInstance().recordPermission == .granted
     }
 }

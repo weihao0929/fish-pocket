@@ -95,6 +95,12 @@ struct RootView: View {
     private let connection = EngineConnection.shared
     private let inbox = LinkInbox.shared
 
+    private func takeInbox() {
+        guard let request = inbox.request else { return }
+        inbox.request = nil
+        follow(request)
+    }
+
     var body: some View {
         content
             .background(WindowAppearance(style: ThemePreference.style(themePreference)))
@@ -103,11 +109,8 @@ struct RootView: View {
                 if DshLink(url: url) == .call { CallCenter.shared.expand(); return }
                 if let parsed = DshLink(url: url) { follow(LinkRequest(link: parsed)) }
             }
-            .onChange(of: inbox.request?.token, initial: true) { _ in
-                guard let request = inbox.request else { return }
-                inbox.request = nil
-                follow(request)
-            }
+            .onAppear { takeInbox() }
+            .onChange(of: inbox.request?.token) { _ in takeInbox() }
             // A widget or Shortcuts may offer an app the agent made since the list was last written.
             .onChange(of: scenePhase) { phase in
                 if phase == .background { MiniAppStore.shared.refresh() }
@@ -257,7 +260,7 @@ private struct EngineTrouble: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(12)
             }
-            .defaultScrollAnchor(.bottom)
+            .defaultScrollAnchorCompat(.bottom)
             .frame(minHeight: 100)
             .background(Palette.grouped, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
 

@@ -652,7 +652,7 @@ private struct CallControl: View {
             Image(systemName: symbol)
                 .font(.system(size: hangUp ? 25 : 22, weight: .semibold))
                 .foregroundStyle(hangUp ? .white : (on ? Palette.onInk : Palette.ink))
-                .contentTransition(.symbolEffect(.replace))
+                .symbolReplaceTransition()
                 .frame(width: hangUp ? 72 : 64, height: hangUp ? 72 : 64)
                 .background {
                     if hangUp {

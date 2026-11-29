@@ -84,7 +84,11 @@ struct CandidatePanel: View {
         .padding(.vertical, 2)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.grouped, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .onChange(of: rows.map(\.id) + [String(hit.trigger), String(searched)], initial: true) { _ in
+        .onAppear {
+            if let first = rows.first { onReturn(.pick(first.candidate)) }
+            else { onReturn(hit.trigger == "/" || searched ? .send : .wait) }
+        }
+        .onChange(of: rows.map(\.id) + [String(hit.trigger), String(searched)]) { _ in
             if let first = rows.first { onReturn(.pick(first.candidate)) }
             else { onReturn(hit.trigger == "/" || searched ? .send : .wait) }
         }
@@ -357,8 +361,8 @@ struct AttachmentRail: View {
                     .padding(.top, 4)
                     .padding(.trailing, 4)
                 }
-                .onChange(of: composer.attachments.count) { old, new in
-                    if new > old, let last = composer.attachments.last { withAnimation { proxy.scrollTo(last.id, anchor: .trailing) } }
+                .onChange(of: composer.attachments.last?.id) { _ in
+                    if let last = composer.attachments.last { withAnimation { proxy.scrollTo(last.id, anchor: .trailing) } }
                 }
             }
         }

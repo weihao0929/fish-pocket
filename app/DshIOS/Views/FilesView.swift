@@ -453,7 +453,7 @@ private extension View {
             searchable(text: text, isPresented: isPresented, prompt: "搜索文件")
                 .toolbar { DefaultToolbarItem(kind: .search, placement: .bottomBar) }
         } else {
-            searchable(text: text, isPresented: isPresented, placement: .navigationBarDrawer(displayMode: .always), prompt: "搜索文件")
+            searchableCompat(text: text, isPresented: isPresented, placement: .navigationBarDrawer(displayMode: .always), prompt: "搜索文件")
         }
     }
 }
@@ -649,7 +649,7 @@ struct FileContentView: View {
                 .padding(.vertical)
             }
             // Short files start at the top left instead of being centred.
-            .defaultScrollAnchor(.topLeading)
+            .defaultScrollAnchorCompat(.topLeading)
             .refreshable { reload() }
             .onAppear { if let lines { proxy.scrollTo(lines.lowerBound, anchor: .center) } }
         }

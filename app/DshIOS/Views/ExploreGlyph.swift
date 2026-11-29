@@ -96,7 +96,7 @@ private struct Pen {
             path.addLine(to: CGPoint(x: 22.5, y: 22.7))
             path.addArc(center: CGPoint(x: 22.5, y: 19), radius: 3.7, startAngle: .degrees(90), endAngle: .degrees(270), clockwise: false)
         })
-        fill(box(25.5, 12.5, 9, 13, 2.8).union(dot(25, 19, 2.8)))
+        fill(box(25.5, 12.5, 9, 13, 2.8).joined(dot(25, 19, 2.8)))
     }
 
     /// Three services joined up, one of them lit.
@@ -142,7 +142,7 @@ private struct Pen {
     mutating func web() {
         stroke(box(5, 7, 28, 24, 5))
         stroke(lines([(5, 14.5), (33, 14.5)]))
-        context.fill(dot(9.6, 10.9, 1).union(dot(13.2, 10.9, 1)), with: ink)
+        context.fill(dot(9.6, 10.9, 1).joined(dot(13.2, 10.9, 1)), with: ink)
         fill(box(9.5, 18.5, 9, 8, 2.2))
         stroke(lines([(22.5, 20), (28.5, 20)], [(22.5, 24.5), (26, 24.5)]))
     }
@@ -216,7 +216,7 @@ private struct Pen {
             path.addArc(tangent1End: CGPoint(x: 5, y: 28), tangent2End: CGPoint(x: 10, y: 28), radius: 5)
             path.closeSubpath()
         })
-        fill(box(17.3, 9.5, 3.4, 10, 1.7).union(dot(19, 23.3, 1.9)))
+        fill(box(17.3, 9.5, 3.4, 10, 1.7).joined(dot(19, 23.3, 1.9)))
     }
 
     /// A conversation: a bubble, and the answer in front of it.
@@ -229,14 +229,14 @@ private struct Pen {
         })
         var tail = lines([(24, 28), (30.5, 34), (30, 26)])
         tail.closeSubpath()
-        fill(box(14, 15, 20, 15, 6).union(tail))
+        fill(box(14, 15, 20, 15, 6).joined(tail))
     }
 
     /// A game controller, its buttons lit: a server to play and talk in.
     mutating func discord() {
         stroke(box(4, 10, 30, 19, 9.5))
         stroke(lines([(9.5, 19.5), (16.5, 19.5)], [(13, 16), (13, 23)]))
-        fill(dot(24, 17, 2.3).union(dot(28.5, 21.5, 2.3)))
+        fill(dot(24, 17, 2.3).joined(dot(28.5, 21.5, 2.3)))
     }
 
     /// Someone, and the plus that follows them.

@@ -169,7 +169,7 @@ struct DrawerView: View {
         .navigationBarTitleDisplayMode(.inline)
         // The system's field in the bar, out of sight above the list until it is pulled down; what
         // is typed turns the list into the matches.
-        .searchable(text: $search, isPresented: $searchActive, placement: .navigationBarDrawer(displayMode: .automatic), prompt: "搜索会话")
+        .searchableCompat(text: $search, isPresented: $searchActive, placement: .navigationBarDrawer(displayMode: .automatic), prompt: "搜索会话")
         .textInputAutocapitalization(.never)
         .autocorrectionDisabled()
         // ⌘F and the like.
@@ -238,7 +238,7 @@ struct DrawerView: View {
             }
             .background(Palette.background)
             .navigationBarTitleDisplayMode(.inline)
-            .searchable(text: $search, isPresented: $searchActive, prompt: "搜索会话")
+            .searchableCompat(text: $search, isPresented: $searchActive, prompt: "搜索会话")
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
             .searchFieldAtBottom()
@@ -261,7 +261,9 @@ struct DrawerView: View {
     private func closeSearch() {
         guard searchOpen, searchShown else { return }
         searchActive = false
-        withAnimation(.easeIn(duration: 0.15)) { searchShown = false } completion: {
+        withAnimation(.easeIn(duration: 0.15)) { searchShown = false }
+        // `withAnimation(completion:)` is iOS 17: the same 0.15 s, waited out here.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
             search = ""
             withoutAnimation { searchOpen = false }
         }
