@@ -27,10 +27,11 @@
 | 最低系统 | iOS 17.0 | **iOS 16.4** |
 | 分发方式 | App Store / TestFlight | **TrollStore，自签 IPA** |
 | 签名 | 开发者证书 | `ldid -S`（不需要开发者账号） |
-| 小组件 / 灵动岛 / 锁屏 | 有 | 首版裁掉 |
-| 系统分享扩展 | 有 | 首版裁掉 |
-| 手表 App | 有 | 首版裁掉 |
-| App 名称 / 图标 | Fish Pocket | AI Pocket |
+| 小组件 / 灵动岛 / 锁屏 | 有 | **有**，但受 16.4 限制（见下） |
+| 系统分享扩展 | 有 | **有** |
+| 手表 App | 有 | **做不了**（watchOS 10 要求 iPhone 侧 iOS 17+） |
+| 控制中心「新对话」按钮 | 有（iOS 18） | 没有（16.4 无此接口） |
+| App 名称 / 图标 | Fish Pocket | AI Pocket（图标仍是上游那条大肥鱼，待换） |
 
 ## 构建
 
@@ -40,7 +41,18 @@
 - `.github/workflows/compat-164.yml` —— 以 iOS 16.4 部署目标编译一次，输出完整错误清单
 - `scripts/ci/trim_targets.py` —— 从 `app/project.yml` 去掉不需要的扩展/手表 target
 
+- `.github/workflows/trollstore-ipa.yml` —— **出包流程**：裁 target → 降级小组件 → 编译归档 → `ldid` 自签 → 发布到 release
+- `scripts/ci/downgrade-widgets.py` —— 把小组件/实时活动的 4 处 iOS 17 接口换成 16.4 的写法
+
 `app/ci_scripts/ci_post_clone.sh` 负责下载 nodejs-mobile、Python、libgit2、FFmpeg 并组装引擎（上游原有，未改动）。
+
+**16.4 下小组件的取舍**（不是 bug，是系统没有对应接口）：
+
+- 小组件里的按钮点不动，只能点整块跳进 App（`Button(intent:)` 要 iOS 17）
+- 实时活动里的静音 / 挂断 / 允许按钮只显示，点了没反应
+- Mini Apps 小组件不认用户挑的那几个，只显示最新的
+
+**开发交接**在 `docs/AIPOCKET.md`（现状、构建命令、已知坑、待办），计划和实测数据在 `docs/plan.md`。
 
 ## 许可
 
