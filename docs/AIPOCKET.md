@@ -102,7 +102,7 @@ gh run view <id> -R weihao0929/fish-pocket --json jobs   # 看 steps
 
 ```
 app/
-  DshIOS/            主 App（228+ Swift 文件，原生会话页）
+  DshIOS/            主 App（217 个 Swift 文件 / 78.7k 行，原生会话页）
     Views/           ConversationView.swift(2165 行) ComposerView.swift(1083) 等
     Core/            AppModel、NodeEngine、CompatShims.swift
     LiveActivityController.swift  WidgetSnapshotWriter.swift  ← 给小组件供数据，还在
