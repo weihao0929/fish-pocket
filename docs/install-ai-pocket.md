@@ -29,7 +29,7 @@ Get-FileHash AiPocket.ipa -Algorithm SHA256
 
 | 项 | 值 |
 |---|---|
-| 大小 | 191.2 MB（解开 546 MB） |
+| 大小 | 191.2 MB（解开 515 MB） |
 | sha256 | `5c9d3d5e9bcf507119f081385f104348f0389bf33a0dd17fb80e4326cf1c98d8` |
 | 版本 | 1.2.2 (12) |
 | 最低系统 | 16.4（二进制 `minos 16.4`） |
