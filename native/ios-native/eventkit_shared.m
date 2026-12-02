@@ -43,7 +43,7 @@ static void settle(EKAuthorizationStatus status, BOOL writeOnlyIsEnough, NSStrin
                    void (^next)(BOOL granted, NSString *error), BOOL *resolved) {
   *resolved = YES;
   switch (status) {
-    case EKAuthorizationStatusFullAccess:
+    case EKAuthorizationStatusFullAccess: // Also EKAuthorizationStatusAuthorized on iOS 16.
       next(YES, nil);
       return;
     case EKAuthorizationStatusDenied:
@@ -104,10 +104,15 @@ void DshEventKitGrantAccess(EKEntityType type, NSString *deniedMessage,
     }
   };
   dsh_native_on_main(^{
-    if (type == EKEntityTypeReminder) {
-      [DshEventStore() requestFullAccessToRemindersWithCompletion:granted];
+    EKEventStore *store = DshEventStore();
+    if (@available(iOS 17.0, *)) {
+      if (type == EKEntityTypeReminder) {
+        [store requestFullAccessToRemindersWithCompletion:granted];
+      } else {
+        [store requestFullAccessToEventsWithCompletion:granted];
+      }
     } else {
-      [DshEventStore() requestFullAccessToEventsWithCompletion:granted];
+      [store requestAccessToEntityType:type completion:granted];
     }
   });
 }

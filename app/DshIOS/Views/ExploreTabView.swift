@@ -1,5 +1,4 @@
 import SwiftUI
-import WatchConnectivity
 
 /// The 探索 tab: 设置 first, then Mini Apps, then what the agent can be given beyond a
 /// conversation of its own — plugins, connectors (with this device's capabilities), phone control,
@@ -54,7 +53,7 @@ struct ExploreTabView: View {
                     Text("扩展智能体")
                 }
                 Section {
-                    if WCSession.isSupported() {
+                    if WatchPairing.canSetUp {
                         row(.watch, Text("Apple Watch"), .watch, "在手腕上看会话、做确认",
                             status: watch == .installed ? String(localized: "已安装") : nil)
                     }

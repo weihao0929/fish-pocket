@@ -107,6 +107,10 @@ jobs:
           unzip -q "$ipa" -d "$tmp"
           app=$(find "$tmp/Payload" -maxdepth 1 -name '*.app' -print -quit)
           exec_name=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")
+          for key in NSCalendarsUsageDescription NSRemindersUsageDescription NSCalendarsFullAccessUsageDescription NSRemindersFullAccessUsageDescription; do
+            value=$(/usr/libexec/PlistBuddy -c "Print :$key" "$app/Info.plist") || exit 1
+            [ -n "$value" ] || { echo "Empty permission description: $key" >&2; exit 1; }
+          done
           echo "--- Frameworks 目录 ---"
           ls "$app/Frameworks" 2>/dev/null || echo "  （没有 Frameworks 目录）"
           echo
@@ -137,6 +141,7 @@ jobs:
       # 产物下载要登录 GitHub，国内还慢。发成公开 Release 资产以后，直接用链接下，
       # 也能走 ghproxy 这类镜像加速。同一个 tag 一直覆盖，链接永远是这个。
       - name: 发布到 Release（公开直链）
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

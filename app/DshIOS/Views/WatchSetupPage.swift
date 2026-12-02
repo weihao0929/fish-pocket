@@ -286,9 +286,16 @@ enum WatchPairing: Equatable {
     case notInstalled
     case installed
 
+    static let canSetUp: Bool = {
+        guard #available(iOS 17.0, *), WCSession.isSupported() else { return false }
+        let directory = Bundle.main.bundleURL.appendingPathComponent("Watch", isDirectory: true)
+        let contents = try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
+        return contents?.contains { $0.pathExtension == "app" } == true
+    }()
+
     @MainActor
     static var current: WatchPairing {
-        guard WCSession.isSupported() else { return .unpaired }
+        guard canSetUp else { return .unpaired }
         let session = WCSession.default
         guard session.activationState == .activated else { return .checking }
         if !session.isPaired { return .unpaired }

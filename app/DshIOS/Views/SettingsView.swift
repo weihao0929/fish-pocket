@@ -1,6 +1,5 @@
 import SafariServices
 import SwiftUI
-import WatchConnectivity
 
 /// Settings: only what people come here for (账号, 模型, 访问模式, 插件, 自动化, 后台运行: 静音音频,
 /// 任务续跑, 小组件), then the rarely touched 外观, App 图标 and 语言. Developer pages sit behind 高级, versions and
@@ -83,8 +82,7 @@ private struct SettingsList: View {
             if !pushed {
                 Section {
                     NavigationLink { ShareAppPage() } label: { ShareAppRow() }
-                    // iPad pairs with no watch.
-                    if WCSession.isSupported() {
+                    if WatchPairing.canSetUp {
                         NavigationLink { WatchSetupPage() } label: { WatchSetupRow() }
                     }
                 }
